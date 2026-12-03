@@ -5,7 +5,10 @@
 **Şube 1A · Grup B201210555**
 
 **Üyeler**  
-Koray Temizkan · Yüksel · Ali
+Koray Temizkan (⟪Koray öğrenci no⟫) · Yüksel Çoban (⟪Yüksel öğrenci no⟫) · Ali ⟪Ali soyadı⟫ (⟪Ali öğrenci no⟫)
+
+**Şablon**  
+Şablon 1 · Web sunucu log analizi ve pano
 
 **Senaryo**  
 Bir e-ticaret sitesi saniyede ortalama 1.500, tepe saatte 12.000 istek alır. Akış uyarısı en fazla 30 saniyede çıkmalıdır. Olayların %1’i en fazla 10 dakika geç gelir. Geçlikten kaynaklanan sayım kaybı en fazla %1, ham veri saklama süresi 30 gün ve servis sorgusu p99 sınırı 2.000 ms’dir. [Grubun senaryo kartı](../kanit/senaryo.txt)
@@ -14,17 +17,28 @@ Bir e-ticaret sitesi saniyede ortalama 1.500, tepe saatte 12.000 istek alır. Ak
 [BSM461_Proje_1A_B201210555](https://github.com/KorayTemizkan/BSM461_Proje_1A_B201210555)
 
 **Teslim commit’i**  
-Grup onayı ve `teslim` etiketi sonrasında doldurulacak.
+`⟪teslim commit kimliği⟫` (`git rev-parse teslim`)
 
 <!-- sayfa -->
 
 ## 2. Özet
 
-E-ticaret web loglarını iki koldan işledik. Akışta Kafka’dan gelen logları Spark ile temizleyip Delta’ya yazdık, Elasticsearch’e indeksledik ve 20 saniyelik pencerelerde 5xx oranı ile rota başına ortalama yanıt süresini hesapladık. Toplu hatta S3’teki JSONL verisini temizleyip IP boyutuyla birleştirdik. Parquet ve Delta çıktılarından Türkiye saatine göre trafik yoğunluğunu ve en fazla 5xx üreten rotaları inceledik.
+**Sorularımız**
+
+| Tür | Soru | Cevaplayan |
+|---|---|---|
+| Akış 1 · eşik | Son 20 saniyelik pencerede 5xx oranı %10’u aştı mı? | `is/akis_iskelet.py`, uyarı sorgusu |
+| Akış 2 · sıralama | Son pencerede hangi rota en yavaş (ortalama `sure_ms`)? | `is/akis_iskelet.py`, rota sorgusu |
+| Toplu 1 · eğilim | Türkiye saatine göre trafik gün içinde nasıl değişiyor? | `is/toplu_log.py`, Şekil 4 |
+| Toplu 2 · sıralama | En çok 5xx hatası hangi rotalarda oluşuyor? | `is/toplu_log.py`, Şekil 5 |
+
+E-ticaret web loglarını iki koldan işledik. Akışta Kafka’dan gelen logları Spark ile temizleyip Delta’ya yazdık, Elasticsearch’e indeksledik ve 20 saniyelik pencerelerde 5xx oranı ile rota başına ortalama yanıt süresini hesapladık. Toplu hatta S3’teki 14 günlük ⟪t_ham⟫ satırlık JSONL verisini temizleyip IP boyutuyla birleştirdik. Parquet ve Delta çıktılarından Türkiye saatine göre trafik yoğunluğunu ve en fazla 5xx üreten rotaları inceledik.
+
+**En önemli üç bulgu**
 
 1. Canlı üzerine yazma kesintisinden sonra Delta sürüm 0’daki 1.000 satırı korudu. Normal Parquet hedefi Spark’ta şema çıkarımı hatası verdi.
-2. 50 sentetik `503` olayının Kafka onayından ilk konsol uyarısına 21,863 saniye geçti. Bu düşük hacimli tek koşuda 30 saniyelik hedef karşılandı.
-3. Yedi günlük pilotta en yoğun saat 778 istekle 22.00–22.59 oldu. `/urun/{id}` 247 hatayla 5xx adedi sıralamasında ilk sıradaydı.
+2. Aynı sürede ve %30 geç veriyle sayılması gereken olaylardan 10 dakikalık watermark %⟪gec30_kayip_yuzde⟫, 1 dakikalık watermark %⟪gec30w1_kayip_yuzde⟫ kaybetti. Kart oranında kayıp %⟪kart_kayip_yuzde⟫ oldu; sınır %1’dir.
+3. 14 günlük veride en yoğun saat ⟪zirve_istek⟫ istekle ⟪zirve_saat_araligi⟫ oldu. 5xx adedinde ilk rota ⟪adet_ilk_rota⟫, hata oranında ilk rota ⟪oran_ilk_rota⟫ (%⟪oran_ilk_oran⟫).
 
 Yerel deneyler ve senaryo hesabı, sırasıyla prototipin davranışını ve üretim ölçeğini gösterir. Girdiler ve ölçüm bağlamları ortak CSV’de yer alır. [Ölçüm tablosu](../kanit/olcumler.csv)
 
@@ -68,9 +82,21 @@ Kafka örneğindeki 100 JSON değeri UTF-8 olarak toplam 17.647 bayttır. Olay b
 | 10× | 15.000 / 120.000 | 1,296 milyar | 6,90 TB | 558,72 GB | 21,176 |
 | 100× | 150.000 / 1.200.000 | 12,96 milyar | 69,00 TB | 5,59 TB | 211,764 |
 
-Arşivi ortalama hızla, Kafka ve Spark tüketim kapasitesini 30 saniye uyarı hedefi nedeniyle tepe hızla planlarız. Pilot gününde proje diskinde yaklaşık 183 GB kullanılabilir alan vardı. 690 GB ham saklama gereksinimi bu alanı aşıyor. Zstandard tahmini pilot temiz verisinden gelir. Arşive dönüştürülecek ham kayıtların sütun dağılımı, dosya boyutu ve veri kaybı olmadan yeniden okunabilirliği üretim verisinde doğrulanmalıdır. [Yerel ortam ölçümü](../kanit/pilot-ortam.txt)
+Arşivi ortalama hızla, Kafka ve Spark tüketim kapasitesini 30 saniye uyarı hedefi nedeniyle tepe hızla planlarız. Pilot gününde proje diskinde yaklaşık 183 GB kullanılabilir alan vardı. 690 GB ham saklama gereksinimi bu alanı aşıyor. Zstandard tahmini pilot temiz verisinden gelir; 3 milyon satırlık ölçümde aynı oran %⟪zstd_json_oran⟫ çıktı (Bölüm 5). Arşive dönüştürülecek ham kayıtların sütun dağılımı, dosya boyutu ve veri kaybı olmadan yeniden okunabilirliği üretim verisinde doğrulanmalıdır. [Yerel ortam ölçümü](../kanit/pilot-ortam.txt)
 
-İlk öngörülen darboğaz Spark’ın Kafka okuması. Tepe yük beş saniyede 60.000 olay getirir. Mevcut `maxOffsetsPerTrigger=20000`, beş saniyelik hedef ritminde yaklaşık 4.000 olay/s okuma bütçesi verir. Bu bütçe sağlanırken tepede her beş saniyede yaklaşık 40.000 olay fark birikir. Uyarı kaydında bazı yığınlar beş saniyeyi de aştı. Bu, yapılandırma hesabı ve darboğaz hipotezidir. Bileşenlerin gerçek sürdürülebilir tepe hızını ayrı yük testi belirler. H1 eşik tablosu sağlanan dosyalarda bulunmadığı için karar, ölçülen disk eşiği ve kodun okuma bütçesiyle temellendirildi. [Akış yapılandırması](../is/akis_iskelet.py) · [Uyarı günlüğü](../kanit/uyari-akis.log)
+İlk öngörülen darboğaz Spark’ın Kafka okuması. Tepe yük beş saniyede 60.000 olay getirir. Mevcut `maxOffsetsPerTrigger=20000`, beş saniyelik hedef ritminde yaklaşık 4.000 olay/s okuma bütçesi verir. Bu bütçe sağlanırken tepede her beş saniyede yaklaşık 40.000 olay fark birikir. Uyarı kaydında bazı yığınlar beş saniyeyi de aştı. Bu, yapılandırma hesabı ve darboğaz hipotezidir. Bileşenlerin gerçek sürdürülebilir tepe hızını ayrı yük testi belirler. [Akış yapılandırması](../is/akis_iskelet.py) · [Uyarı günlüğü](../kanit/uyari-akis.log)
+
+**H1 eşik tablosuna göre karar.** Tablo 2’deki hacimleri H1 ders notundaki “Tek makine 2026’da nereye kadar gider?” tablosuna yerleştirdik:
+
+**Tablo 3.** Hacmin H1 eşik bantlarındaki yeri.
+
+| Ölçek | 30 gün ham JSONL → H1 bandı | 30 gün Zstd Parquet → H1 bandı | Hacme göre sonuç |
+|---|---|---|---|
+| 1× | 690 GB → *500 GB – birkaç TB:* tek sunucuda mümkün ama zorlanır, “ölçün, karar verin” | 55,87 GB → *10–100 GB:* DuckDB/Polars ile tek makine | Tek güçlü sunucu yeterli olabilir |
+| 10× | 6,90 TB → *birkaç TB üstü, sürekli büyüyor:* dağıtık | 558,72 GB → *500 GB – birkaç TB:* zorlanır | Dağıtık depolama gerekir |
+| 100× | 69 TB → dağıtık | 5,59 TB → dağıtık | Dağıtık depolama ve işleme gerekir |
+
+1× ölçekte hacim tek başına dağıtık sistemi zorunlu kılmıyor: analiz Parquet üzerinden yapıldığında okunan veri 56 GB’dır ve tablonun tek makine bandındadır. Pilot dizüstündeki 183 GB boş alanın 690 GB’ı taşımaması bir donanım sınırıdır; birkaç TB diskli tek bir sunucu bu hacmi saklar. Bizi 1×’te dağıtık mimariye götüren hacim değil, H1’deki üç darboğazdan **aktarım** ve **hesaplama** ile garanti gereksinimidir: (1) tepede 12.000 olay/s her beş saniyede 60.000 olay demektir ve mevcut tek tüketici bütçesi bunun üçte birini okur; (2) 30 saniyelik uyarı hedefi, geriden gelen ofsetlerin paralel tüketicilerle eritilmesini gerektirir; (3) tek makine tek hata noktasıdır, Bölüm 11’deki broker kesintisi deneyinde tek broker durunca istemci hiçbir bölümün bilgisine erişemedi; broker geri gelene kadar akış kesildi. Bu nedenle 1×’te depolamayı tek nesne deposunda tutup akış katmanını (Kafka ve Spark) dağıtık kurmayı, 10× ve üstünde depolamayı da dağıtmayı seçtik. Tablonun 1× için dediği gibi bu karar ölçüme dayanmalıdır: Bölüm 8’de tek Kafka bölümünden beslenen akışın ⟪bk1_hiz⟫ olay/s işlediğini ölçtük. Tepedeki 12.000 olay/s için en az ⟪bk_min_bolum⟫ paralel tüketici gerekir; ⟪bk_z1_yorum⟫
 
 - **1×** için replikalı Kafka, ayrı Spark yürütücüleri, çoğaltılmış nesne deposu ve Elasticsearch öneriyoruz. Kafka’da tepeyi emen kuyruk, Spark’ta 30 saniye hedefi için geriden gelen ofsetleri eritme payı gerekir.
 - **10×** için Kafka bölüm sayısı ve Spark paralelliği ölçülen bölüm yüküne göre artırılır. Arşiv ayrı nesne deposunda, Elastic indeksleri zaman bazında döndürülür. Toplu iş ile akış ayrı kaynak havuzlarına alınır.
@@ -80,20 +106,22 @@ Arşivi ortalama hızla, Kafka ve Spark tüketim kapasitesini 30 saniye uyarı h
 
 ### Dosya biçimi ve nesne düzeni
 
-Yüksel aynı 9.959 temiz satırı, her seçenekte tek dosya olacak şekilde yazdı. Her biçimde aynı 5xx rota sorgusu kullanıldı. Bir ısınma sonrası üç Spark `collect()` süresi alındı. Bütün biçimlerde sonuç eşleşti. [Yüksel’in ölçümleri](../kanit/yuksel/BSM461-Yuksel-Rapor-Bolumleri.md)
+Biçim ölçümünü yönergedeki büyüklükte, 14 günlük 3 milyon olaydan çıkan ⟪bicim_satir⟫ temiz satırla yaptık (`is/toplu_bicim_olcumu.py`). Her seçenek tek dosya olarak yazıldı, her biçimde aynı “rota başına 5xx” sorgusu çalıştı; bir ısınmadan sonra üç `collect()` süresi alındı. Bütün biçimlerde sonuç eşleşti. [Biçim ölçümü](../kanit/toplu-3m/bicim-olcumu.txt)
 
-**Tablo 3.** Aynı veri ve sorguda biçim karşılaştırması.
+**Tablo 4.** Aynı veri ve sorguda biçim karşılaştırması.
 
-| Biçim | Dosya boyutu (bayt) | Ortalama sorgu (ms) |
-|---|---:|---:|
-| Sıkıştırılmamış JSON | 1.852.908 | 63,27 |
-| Parquet Snappy | 194.160 | 50,43 |
-| Parquet Zstandard | 150.036 | 48,67 |
-| Parquet Gzip | 158.596 | 55,63 |
+| Biçim | Dosya boyutu (MB) | JSON’a oranı | Ortanca sorgu (ms) |
+|---|---:|---:|---:|
+| Sıkıştırılmamış JSON | ⟪json_mb⟫ | %100 | ⟪json_ms⟫ |
+| Parquet Snappy | ⟪snappy_mb⟫ | %⟪snappy_oran⟫ | ⟪snappy_ms⟫ |
+| Parquet Zstandard | ⟪zstd_mb⟫ | %⟪zstd_json_oran⟫ | ⟪zstd_ms⟫ |
+| Parquet Gzip | ⟪gzip_mb⟫ | %⟪gzip_oran⟫ | ⟪gzip_ms⟫ |
 
-Bu pilotta Zstandard en az alanı kullandı. Ana toplu iş Parquet kodeğini Spark yapılandırmasına bırakır. Üretimde Zstandard seçimi daha büyük örneklem ve yazma maliyeti ölçümüyle teyit edilmelidir. Ham dosyalar `s3://ham/log/tarih=…/` altında, IP boyutu `s3://ham/boyut/log/ip_bilgisi.csv` yolunda durur. İşlenmiş Parquet `s3a://islenmis/toplu-log/`, Delta `s3a://tablolar/toplu-log` yoluna Türkiye saatine göre tarih sütunuyla bölümlenir.
+⟪bicim_yorum⟫ Parquet’in kazancı iki yerden gelir: sütunlu düzende sorgu yalnız `rota` ve `durum` sütunlarını okur (`ReadSchema`), aynı türden değerler yan yana durduğu için de daha iyi sıkışır. Yüksel’in 10.000 satırlık ilk pilotunda da en küçük dosya Zstandard’dı (150.036 bayt). Ana toplu iş kodeği Spark’ın varsayılanına (Snappy) bırakır. ⟪bicim_karar⟫ Ham dosyalar `s3://ham/log/tarih=…/` altında, IP boyutu `s3://ham/boyut/log/ip_bilgisi.csv` yolunda durur. İşlenmiş Parquet `s3a://islenmis/toplu-log/`, Delta `s3a://tablolar/toplu-log` yoluna Türkiye saatine göre tarih sütunuyla bölümlenir.
 
-Yüksel, aynı Parquet içeriğini tarihe göre yeniden dağıtarak 64 dosyayı 8 dosyaya indirdi. 387.674 baytlık düzen 217.743 bayta indi. Ortalama sorgu süresi 62,56 ms’den 61,56 ms’ye inerken ortanca 58,2 ms’den 62,1 ms’ye çıktı. Veri ve sorgu sonuçları aynıydı. Yayımlama hedefi olarak Delta kullanmak, çok dosyalı Parquet üzerine yazımının kesinti riskini azaltır. [Dosya performansı](../kanit/yuksel/spark-performans.txt) · [Canlı kesinti](../kanit/yuksel/delta-parquet-canli-kesinti.txt)
+S3’te ham veri gün başına bir dosyadır: 14 günde ⟪k_dosya⟫ dosya, ortalama ⟪k_ort_dosya_mb⟫ MB. Toplu iş Parquet’i `tarih=` sütunuyla bölümler, çünkü iki sorumuz ve tarih filtreli sorgular gün sınırıyla okur; Spark yalnız seçilen günün dizinini listeler (`PartitionFilters`). Bu düzende ⟪pq_dosya⟫ Parquet dosyası oluştu, ortalama ⟪pq_ort_kb⟫ KB. Dosyaları tarihe göre yeniden dağıtınca ⟪birlesik_dosya⟫ dosyaya indi (ortalama ⟪birlesik_ort_kb⟫ KB); aynı 5xx sorgusunun ortanca süresi ⟪birlesik_once_ms⟫ ms’den ⟪birlesik_sonra_ms⟫ ms’ye ⟪birlesik_yon⟫. Yüksel’in 10.000 satırlık pilotunda 64 dosya 8’e inmiş, sorgu süresi değişmemişti. [Dosya birleştirme](../kanit/toplu-3m/dosya-birlestirme.txt) Yayımlama hedefi olarak Delta kullanmak, çok dosyalı Parquet üzerine yazımının kesinti riskini azaltır. [Pilot dosya performansı](../kanit/yuksel/spark-performans.txt) · [Canlı kesinti](../kanit/yuksel/delta-parquet-canli-kesinti.txt)
+
+**Nesne deposunun HDFS’e göre bedeli.** S3’te gerçek dizin yoktur; “klasör” anahtar önekinden oluşur. Spark bir tabloyu okumadan önce öneki listeler. ⟪pq_dosya⟫ dosyalık düzende bu listeleme ve her nesneyi ayrı açma, ⟪birlesik_dosya⟫ dosyalık düzene göre ⟪dosya_kat⟫ kat fazla istek demektir; 30 günlük saklamada bu sayı büyür. İkinci bedel atomik yeniden adlandırmanın olmamasıdır. HDFS’te iş çıktıyı geçici dizine yazıp tek bir `rename` ile yayımlar. S3’te yeniden adlandırma kopyala-sil olarak dosya dosya yapılır. Yarıda kalan iş, eski dosyaların bir kısmı silinmiş, yenilerin bir kısmı yazılmış bir dizin bırakabilir. Okuyucu bu dizini tutarlı bir sonuç sanarak okur ya da Bölüm 11’deki gibi hiç okuyamaz. Delta, hangi dosyaların geçerli olduğunu `_delta_log` içindeki tek commit dosyasıyla belirlediği için bu sorunu ortadan kaldırır (Z7).
 
 ### Delta tablo biçimi
 
@@ -101,39 +129,108 @@ Bir Delta deney tablosunda belirli bir güne ait 1.328 satır silindi. `versionA
 
 ## 6. Bölümleme, çoğaltma ve tutarlılık (Z3)
 
-Koray, aynı 50.000 sentetik olay üzerinde Python üreticisinin `librdkafka` istemcisinde boş olmayan anahtarlar için kullanılan CRC32 dağılımını sekiz bölüm için benzetti. **IP** anahtarında en dolu bölüm ortalamanın 1,7202 katı, **yol** anahtarında 2,0685 katı, **IP–yol** anahtarında 1,3238 katıydı. IP–yol seçimi ölçülen sıcak bölümü küçülttü. Aynı IP’nin farklı yolları farklı bölümlere dağılabileceği için IP genelinde sıra beklenmez. Sıra yalnız bölüm ofsetinde geçerlidir. [Kafka bölümleme ölçümü](../kanit/kafka-bolumleme.csv) · [Ölçüm kodu](../araclar/log_bolum_olc.py) · [librdkafka yapılandırması](https://github.com/confluentinc/librdkafka/blob/v2.6.1/CONFIGURATION.md)
+Koray, aynı 50.000 sentetik olay üzerinde Python üreticisinin `librdkafka` istemcisinde boş olmayan anahtarlar için kullanılan CRC32 dağılımını sekiz bölüm için benzetti. En büyük tek anahtar toplamın **IP**’de %16,30’u, **yol**’da %5,27’si, **IP–yol**’da %0,88’iydi. **IP** anahtarında en dolu bölüm ortalamanın 1,7202 katı, **yol** anahtarında 2,0685 katı, **IP–yol** anahtarında 1,3238 katıydı. H3 ders notunun ölçütüne göre en dolu bölüm ortalamanın 1,5 katını aşıyorsa sıcak nokta vardır: IP (1,72) ve yol (2,07) anahtarları bu sınırı aşar, IP–yol (1,32) aşmaz. IP–yol seçimi ölçülen sıcak bölümü bu yüzden ortadan kaldırdı. Aynı IP’nin farklı yolları farklı bölümlere dağılabileceği için IP genelinde sıra beklenmez. Sıra yalnız bölüm ofsetinde geçerlidir. [Kafka bölümleme ölçümü](../kanit/kafka-bolumleme.csv) · [Ölçüm kodu](../araclar/log_bolum_olc.py) · [librdkafka yapılandırması](https://github.com/confluentinc/librdkafka/blob/v2.6.1/CONFIGURATION.md)
 
-Yerel kitte tek Kafka kopyası vardır. Üretimde üç kopya ve en az iki eşzamanlı replika isteyen `acks=all` tercihinde azınlık tarafında yazım durur. Bölünmede tutarlılığı, bölünme dışında ek onay gecikmesini kabul ederek tutarlılığı tercih eden bu **Kafka yazma yolu** PACELC açısından PC/EC eğilimindedir. Elasticsearch araması yenilemeden sonra yeni belgeleri görür. Birincil shard ve replika planı Tablo 1’dedir. Tüm sistemde tek bir PACELC sınıfı varsayılmaz. [Kafka tasarımı](https://kafka.apache.org/40/design/design/) · [Elasticsearch yenileme](https://www.elastic.co/guide/en/elasticsearch/reference/8.15/near-real-time.html)
+Yerel kitte tek Kafka kopyası vardır. Üretimde üç kopya ve en az iki eşzamanlı replika isteyen `acks=all` tercihinde azınlık tarafında yazım durur. Bölünmede tutarlılığı, bölünme dışında ek onay gecikmesini kabul ederek tutarlılığı tercih eden bu **Kafka yazma yolu** PACELC açısından PC/EC eğilimindedir. Elasticsearch araması yenilemeden sonra yeni belgeleri görür. Birincil shard ve replika planı Tablo 1’dedir. Bileşenler farklı takas yapar, ama sistemin seçimi tektir:
 
-Üretici idempotentliği broker’a aynı gönderim denemesinden doğan kopyaları önler. Uygulamanın bilerek tekrar gönderdiği aynı JSON ayrı Kafka mesajı olabilir. Spark temizlemede ham JSON SHA-256 kimliğini watermark içinde tekilleştirir. Toplu hat şemaya alınan tüm alanlara göre `dropDuplicates()` uygular. Gerçek log için kaynakta açık bir olay kimliği kullanılırsa aynı içerikli bağımsız istekleri ayırmak mümkün olur. [Üretici](../araclar/uretici.py) · [Toplu iş](../is/toplu_log.py) · [Akış](../is/akis_iskelet.py)
+**Tablo 5.** Bileşen ve sistem düzeyinde PACELC.
+
+| Bileşen | Bölünmede (P) | Normalde (E) | Gerekçe |
+|---|---|---|---|
+| Kafka yazma yolu | C | C | `acks=all` ve en az iki eşzamanlı kopya; azınlık tarafı yazmayı reddeder, her yazım ek onay gecikmesi öder |
+| Spark → Delta | C | C | Okuyucu yalnız `_delta_log`’a commit edilmiş sürümü görür; yarım yazım görünmez (Bölüm 11, Deney 1) |
+| Elasticsearch | C (yazma) | L | Ana düğüm seçilemeyen taraf yazmayı kabul etmez; normalde yenileme aralığı boyunca yeni belge görünmez, aramayı hızlı tutmak için bu gecikme kabul edilir |
+| **Sistem** | **C** | **L (yalnız servis katmanında)** | Sayım kaybı sınırı %1 olduğu için bölünmede veri kaybetmek yerine beklemeyi seçtik; pano birkaç saniye eski veri gösterebilir |
+
+Sistem düzeyinde **tutarlılığı (C) seçtik**: bölünmede uyarı geç gelebilir ama yanlış ya da eksik sayımla gelmez. Normal günde takası yalnız servis katmanında gecikme lehine yapıyoruz; p99 2.000 ms sınırı bu birkaç saniyelik bayatlığı tolere eder. [Kafka tasarımı](https://kafka.apache.org/40/design/design/) · [Elasticsearch yenileme](https://www.elastic.co/guide/en/elasticsearch/reference/8.15/near-real-time.html)
+
+**Bir olay iki kez gelirse?** Üretici idempotentliği broker’a aynı gönderim denemesinden doğan kopyaları önler, ama uygulamanın bilerek tekrar gönderdiği aynı JSON ayrı bir Kafka mesajıdır. Bunları saydık: toplu üretici 3 milyon satırın içine ⟪uretici_tekrar⟫ tekrar yazdı, toplu iş şemaya alınan bütün alanlara göre `dropDuplicates()` ile ⟪t_tekrar⟫ satırı ayıkladı. Akışta kart oranlı watermark koşusunda Kafka’da ⟪kart_tekrar⟫ birebir tekrar vardı; Spark ham JSON’un SHA-256 kimliğini watermark içinde tekilleştirdiği için temiz tabloda iki kez yazılan olay ⟪kart_temiz_tekrar⟫ oldu. Tekilleştirme olmasaydı sayımlar bu kadar şişerdi. Gerçek log için kaynakta açık bir olay kimliği kullanılırsa aynı içerikli bağımsız istekleri ayırmak mümkün olur. [Üretici](../araclar/uretici.py) · [Toplu iş](../is/toplu_log.py) · [Akış](../is/akis_iskelet.py)
 
 ## 7. Toplu Spark hattı (Z5)
 
-Ham şemayla okuma, tekrar ayıklama ve zaman/durum/bayt/süre doğrulaması yapılır. Spark temiz logları IP bilgi tablosuyla sol `broadcast` birleştirir. Boyut tarafı IP başına gruplanır. Birden çok çelişen boyut eşleşmesi veya eşleşme yokluğu `belirsiz` olarak kalır. İşlenmiş satır sayısı birleşimden önce ve sonra 9.959 oldu. [Yerel Spark pilotu](../kanit/toplu-pilot.txt) · [Toplu iş](../is/toplu_log.py)
+Ham şemayla okuma, tekrar ayıklama ve zaman/durum/bayt/süre doğrulaması yapılır. Spark temiz logları IP bilgi tablosuyla sol `broadcast` birleştirir. Boyut tarafı IP başına gruplanır. Birden çok çelişen boyut eşleşmesi veya eşleşme yokluğu `belirsiz` olarak kalır. 14 günlük ⟪t_ham⟫ ham satırdan işlenmiş satır sayısı birleşimden önce ve sonra ⟪t_temiz⟫ oldu; iş ⟪t_sure_dk⟫ dakikada bitti. [Toplu iş çıktısı ve planlar](../kanit/explain-toplu-3m.txt) · [Toplu iş](../is/toplu_log.py) · [10.000 satırlık ilk pilot](../kanit/toplu-pilot.txt)
 
-Birleştirme planında olay alanları üzerinden `hashpartitioning`, aynı logun kopyalarını aynı bölüme getirir. Boyut tarafındaki iki `Exchange`, önce eşit IP/ülke/kurum kayıtlarını ayıklar, sonra her IP için boyut seçeneklerini toplar. `BroadcastExchange` küçük sağ tabloyu dağıtır ve `BroadcastHashJoin LeftOuter BuildRight` log tarafını birleştirme anahtarına göre yeniden dağıtmadan eşler. Planın önbellek ve uyarlamalı yürütme görünümlerinde aynı alt ağaç birden çok kez görünebilir. [Birleştirme planı](../kanit/explain-toplu.txt)
+Birleştirme planında olay alanları üzerinden `hashpartitioning`, aynı logun kopyalarını aynı bölüme getirir. Boyut tarafındaki iki `Exchange`, önce eşit IP/ülke/kurum kayıtlarını ayıklar, sonra her IP için boyut seçeneklerini toplar. `BroadcastExchange` küçük sağ tabloyu dağıtır ve `BroadcastHashJoin LeftOuter BuildRight` log tarafını birleştirme anahtarına göre yeniden dağıtmadan eşler. Planın önbellek ve uyarlamalı yürütme görünümlerinde aynı alt ağaç birden çok kez görünebilir.
 
-Tarih filtreli Parquet planında `PartitionFilters` gün bölümünü seçer. `PushedFilters` durum aralığını okuyucuya iter. `ReadSchema` rota ve durum sütunlarını okur. Her bölümde `HashAggregate` kısmi rota sayısı çıkarır. `Exchange hashpartitioning(rota, 8)` aynı rotanın kısmi sonuçlarını aynı yürütme bölümünde toplar. Son `HashAggregate` rota toplamlarını üretir. Genel ilk 10 sorgusunda `TakeOrderedAndProject` hata sayısı ve rota ile sıralayıp sınırlar. [Spark planı](../kanit/explain-toplu.txt)
+**Map, shuffle, reduce.** Map tarafı her dosyayı ayrı görevde okur, satırları doğrular, IP tablosuyla eşler ve kısmi sayım yapar. Shuffle iki yerde kaçınılmazdır: `dropDuplicates()` ve `groupBy(saat_tr)` / `groupBy(rota)`. Aynı tekrarın ya da aynı rotanın satırları farklı dosyalarda durur; doğru sonuç için tek bir görevde buluşmaları gerekir. Reduce tarafı son `HashAggregate` ile toplamları üretir. Join’deki shuffle ise kaçınılabilir olduğu için broadcast ile kaldırıldı (aşağıdaki performans kararı). [Birleştirme planı](../kanit/explain-toplu-3m.txt) · [Pilot planı](../kanit/explain-toplu.txt)
 
-Performans kararı olarak aynı veri üzerinde tarih bazlı dosya birleştirmesini karşılaştırdık. Bir ısınma ve dönüşümlü beş tekrar sonunda depolama boyutu ve dosya sayısı azaldı. Ortanca süre arttığından bu küçük örnekte kararlı sorgu hızlanması gözlenmedi. Spark UI’de Stage 36’daki başarılı görevin süresi 6 ms, shuffle okuması 4,4 KiB ve 93 ara kayıttı. [Spark aşamaları](../kanit/yuksel/image%2820261118-142843%29_spark_stages.png) · [Spark görevleri](../kanit/yuksel/image%2820261118-142902%29_spark_tasks.png) · [Tekrar süreleri](../kanit/yuksel/spark-performans.txt)
+Tarih filtreli Parquet planında `PartitionFilters` gün bölümünü seçer. `PushedFilters` durum aralığını okuyucuya iter. `ReadSchema` rota ve durum sütunlarını okur. Her bölümde `HashAggregate` kısmi rota sayısı çıkarır. `Exchange hashpartitioning(rota, 8)` aynı rotanın kısmi sonuçlarını aynı yürütme bölümünde toplar. Son `HashAggregate` rota toplamlarını üretir. Genel ilk 10 sorgusunda `TakeOrderedAndProject` hata sayısı ve rota ile sıralayıp sınırlar. [Spark planı](../kanit/explain-toplu-3m.txt)
+
+**Performans kararı: IP tablosuyla broadcast join.** IP tablosu küçük, log tablosu büyüktür. H5’teki map tarafı (broadcast) join küçük tabloyu her göreve kopyalar, büyük tarafı ağda taşımaz; broadcast kapatılınca Spark iki tarafı da IP’ye göre shuffle edip sıralar (SortMergeJoin, reduce tarafı join). Kararı `is/toplu_karar_deneyi.py` ile aynı ⟪karar_satir⟫ temiz satırda üç koşulda ölçtük: mevcut kod (broadcast, 8 shuffle bölümü), broadcast kapalı, ve Spark’ın varsayılanı olan 200 shuffle bölümü (kit bunu 8’e indirir). Her koşul bir ısınma ve beş tur çalıştı, turların sırası döndürüldü; üç koşul da aynı sonucu verdi. Shuffle yazma miktarı Spark UI’nin REST arayüzünden alındı.
+
+**Tablo 6.** Kurum türü × rota başına istek ve 5xx sayımında join stratejisi ve shuffle bölüm sayısı.
+
+| Koşul | Plandaki join | Ortalama (ms) | Ortanca (ms) | Shuffle yazma (MB) |
+|---|---|---:|---:|---:|
+| Broadcast, 8 bölüm (mevcut) | ⟪b8_strateji⟫ | ⟪b8_ort⟫ | ⟪b8_med⟫ | ⟪b8_shuffle_mb⟫ |
+| Broadcast kapalı, 8 bölüm | ⟪s8_strateji⟫ | ⟪s8_ort⟫ | ⟪s8_med⟫ | ⟪s8_shuffle_mb⟫ |
+| Broadcast, 200 bölüm | ⟪b200_strateji⟫ | ⟪b200_ort⟫ | ⟪b200_med⟫ | ⟪b200_shuffle_mb⟫ |
+
+⟪karar_yorum⟫ [Karar deneyi, süreler ve üç plan](../kanit/explain-karar-deneyi.txt) · [Deney kodu](../is/toplu_karar_deneyi.py)
+
+![Spark UI aşamalar listesi](../kanit/spark-ui-asamalar.png)
+
+**Şekil 2.** Karar deneyi çalışırken Spark UI aşamaları.
+
+![Spark UI görev süresi dağılımı](../kanit/spark-ui-gorev-dagilimi.png)
+
+**Şekil 3.** En çok görevli aşamanın görev süresi dağılımı (Summary Metrics). ⟪Spark UI yorumu: aşamanın görev sayısı, ortanca ve en uzun görev süresi; fark büyükse çarpıklık⟫ Yüksel’in 10.000 satırlık pilotunda her aşama tek görevle çalıştığı için bu dağılım görülemiyordu. [Pilot ekran görüntüleri](../kanit/yuksel/)
 
 ## 8. Akış hattı (Z8)
 
-İki Spark sorgusu kullanılır. İlk sorgu Kafka içeriğini doğrular, 10 dakika watermark ile tekrarları ayırır, temiz Delta’ya yazar ve isteğe bağlı Elasticsearch çıkışı verir. İkinci sorgu temiz Delta’dan olay zamanına göre 20 saniyelik sabit pencerelerde toplam 5xx oranını ve rota başına ortalama `sure_ms` değerini üretir. Tetik aralığı beş saniye, 5xx uyarı eşiği %10’dur. `update` kipi ilk sonucu watermark’ın dolmasını beklemeden gösterir ve geç olayla güncelleyebilir. Rapor, her pencere ve rota için en büyük mikro-yığın kimliğinin sonucunu kullanır. [Akış kodu](../is/akis_iskelet.py) · [Spark Structured Streaming 3.5 serisi](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html)
+**Konu tasarımı.** Her deney kendi konusunu (`web-loglari-<deney>`) 8 bölüm ve IP–yol anahtarıyla açar (Bölüm 6). Bölüm sayısı, tüketim paralelliğinin üst sınırıdır: bir bölümü aynı anda en fazla bir Spark görevi okur. Bu yüzden sayıyı senaryo kartındaki tepe hızı ile bir bölümün ölçülen tüketim hızından hesapladık. Tek bölümlü konuya önceden biriktirilen ⟪bk1_olay⟫ olayı akışın temizleme sorgusu (doğrulama, tekilleştirme, Delta yazımı) mikro-yığın başına ortanca **⟪bk1_hiz⟫ olay/s** ile eritti; aynı birikim 8 bölümde ⟪bk8_hiz⟫ olay/s ile eridi (yerel Spark ⟪bk_paralellik⟫ çekirdek). Gereken bölüm sayısı ⌈12.000 ÷ ⟪bk1_hiz⟫⌉ = **⟪bk_min_bolum⟫**; çökmeden sonra birikimi eritebilmek için %50 payla ⟪bk_onerilen_bolum⟫. ⟪bk_karar⟫ Sıra garantisi yalnız bölüm içinde geçerlidir: aynı IP–yol çiftinin olayları aynı bölüme düştüğü için kendi aralarında sıralıdır; bölümler arasında ve Spark çıktısında sıra yoktur. Pencereler bu yüzden geliş sırasına değil olay zamanına göre kurulur. Bölüm sayısı sonradan artırılabilir, ama anahtarın bölüm eşlemesi değişir ve aynı anahtarın eski ve yeni olayları farklı bölümlere düşer (H3 §3.4); bu yüzden baştan paylı seçilir. [Tüketim hızı ölçümü](../kanit/bolum-kapasitesi/) · [Ölçüm kodu](../is/deney_tuketim_hizi.py)
 
-Koray’ın `%30` geç veri koşu kaydında 3.000 temiz tekil olay ve 3.000 pencere sayımı var. Bu iki sayı temiz tablo ile pencere arasındaki farkı ölçüyor. Ham Kafka giriş sayısı ve temizliğin dışarıda bıraktığı olay sayısı bu kayıtta ayrı verilmediği için uçtan uca kayıp oranı buradan çıkarılamaz. Kesin ölçüm için gönderilen benzersiz giriş, watermark dışı satır, geçersiz veri ve pencere sayımları aynı deney kimliğinde kaydedilir. [Geç veri koşu çıktısı](../kanit/gec-30-rapor.txt)
+**Üretici ayarları.** `acks=all` ile üretici her mesaj için eşzamanlı bütün kopyaların (ISR) onayını bekler; lider broker yazdıktan hemen sonra çökse bile onaylanmış mesaj kaybolmaz. Bedeli, her gönderimin en yavaş kopyanın onayı kadar gecikmesidir. İdempotent üretici her mesaja üretici kimliği ve sıra numarası ekler; ağ hatasından sonra yeniden denenen gönderimi broker ikinci kez yazmaz. Bedeli küçük bir başlık ve bağlantı başına uçuştaki istek sayısının beşle sınırlanmasıdır. Kayıp sınırımız %1 olduğu ve 30 saniyelik uyarı hedefinin yanında birkaç milisaniyelik onay gecikmesi önemsiz kaldığı için iki ayarı da açık tuttuk. İdempotentlik uygulamanın bilerek ikinci kez gönderdiği olayı ayıklamaz; onu Spark’taki `olay_id` tekilleştirmesi ayıklar.
 
-Koray’ın devralma öncesi yerel kontrol bildiriminde 500 üretilen olay, 500 pencere sayımı ve Elasticsearch’te 500 belge vardı. Bu kontrol grup üyesinin beyanı olarak ölçüm tablosuna işlendi.
+**Sorgular, pencere ve eşik.** İki Spark sorgusu kullanılır. İlk sorgu Kafka içeriğini doğrular, 10 dakika watermark ile tekrarları ayırır, temiz Delta’ya yazar ve isteğe bağlı Elasticsearch çıkışı verir. İkinci sorgu temiz Delta’dan olay zamanına göre 20 saniyelik sabit pencerelerde toplam 5xx oranını (akış sorusu 1) ve rota başına ortalama `sure_ms` değerini (akış sorusu 2) üretir. Pencere sabittir (tumbling): her olay tek pencereye girer, oran iki kez sayılmaz. Uyarı `update` kipinde her tetikte güncellendiği için uyarı gecikmesini pencere boyu değil tetik aralığı ve işleme süresi belirler (ölçülen 21,863 s). 20 saniye, ortalama hızda pencere başına yaklaşık 30.000 isteğe dayanan kararlı bir oran verir; daha kısa pencere düşük trafikte oranı birkaç olaya dayandırıp yanlış alarm üretir. Tetik aralığı beş saniye, 5xx uyarı eşiği %10’dur. Eşik, 14 günlük toplu veride en çok hata üreten 10 rotanın 5xx oranlarının %⟪oran_min⟫–%⟪oran_max⟫ aralığında kalmasına göre seçildi: %10 olağan hata düzeyinin üstünde ama ani bir hata patlamasını kaçırmayacak kadar düşüktür. `update` kipi ilk sonucu watermark’ın dolmasını beklemeden gösterir ve geç olayla güncelleyebilir. Rapor, her pencere ve rota için en büyük mikro-yığın kimliğinin sonucunu kullanır. [Rota sonuçları](../kanit/toplu-3m/rota-5xx.csv) · [Akış kodu](../is/akis_iskelet.py) · [Spark Structured Streaming 3.5 serisi](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html)
 
-Koray’ın çalışma alanındaki kontrollü yerel Kafka pilotunda 100 ayrı olay ve bir birebir tekrar gönderildi. Kafka bölüm uç ofsetlerinin toplamı 101, temiz Delta ve pencere sayımları 100 oldu. Yeni veri eklemeden aynı deney adı ve checkpoint’le Spark yeniden başlatıldığında iki toplam 100’de kaldı. %30 geçlik evresinde 100 yeni olayın 30’u yaklaşık beş dakika eskiydi. Tüm kohort işlendi ve birikimli temiz ve pencere sayımları 200’e çıktı. %50 geçlik stres evresinde 20 yeni olayın 10’u watermark sınırının dışındaydı. Birikimli iki toplam 210’a çıktı. İki Spark sorgusu arasındaki fark sıfırdı. Son evrede gelen 20 benzersiz olayın 10’u temizleme aşamasından geçmedi. [Yerel akış pilotu](../kanit/akis-pilot.txt) · [Dört evrenin ölçümü](../kanit/akis-pilot.csv)
+**Watermark deneyi.** Yönergedeki deneyi aynı sürede (⟪wm_sure⟫ s, ⟪wm_hiz⟫ olay/s, 8 bölüm) üç kez koştuk: senaryo kartının oranıyla (%1), `--gec-orani 0.3` ile, ve kısa watermark’ın bedelini görmek için `--gec-orani 0.3` ile 1 dakikalık watermark’la. Üretici gönderirken akış çalıştı; üretici bitince akış durduruldu, `--bekleyeni-isle` bekleyen veriyi işledi. Sonra `is/deney_kafka_sayim.py` konudaki bütün mesajları akışla aynı doğrulamadan geçirip temiz Delta tablosuyla olay olay karşılaştırdı. Üreticinin geç olayları 30 saniye ile 10 dakika arasında geriye tarihlidir.
+
+**Tablo 7.** Watermark deneyi: üç koşunun sayımları.
+
+| Ölçüt | Kart oranı, 10 dk | %30 geç, 10 dk | %30 geç, 1 dk |
+|---|---:|---:|---:|
+| Üreticinin “gönderilen” sayısı | ⟪kart_gonderilen⟫ | ⟪gec30_gonderilen⟫ | ⟪gec30w1_gonderilen⟫ |
+| Kafka mesajı | ⟪kart_kafka⟫ | ⟪gec30_kafka⟫ | ⟪gec30w1_kafka⟫ |
+| Bilerek gönderilen birebir tekrar | ⟪kart_tekrar⟫ | ⟪gec30_tekrar⟫ | ⟪gec30w1_tekrar⟫ |
+| Doğrulamadan geçmeyen olay | ⟪kart_gecersiz⟫ | ⟪gec30_gecersiz⟫ | ⟪gec30w1_gecersiz⟫ |
+| Sayılması gereken tekil olay | ⟪kart_gecerli⟫ | ⟪gec30_gecerli⟫ | ⟪gec30w1_gecerli⟫ |
+| …bunların geç olanı (≥ 30 s) | ⟪kart_gec⟫ | ⟪gec30_gec⟫ | ⟪gec30w1_gec⟫ |
+| Temiz Delta’ya giren tekil olay | ⟪kart_temiz⟫ | ⟪gec30_temiz⟫ | ⟪gec30w1_temiz⟫ |
+| **Sayıma girmeyen (watermark dışı)** | **⟪kart_kayip⟫ (%⟪kart_kayip_yuzde⟫)** | **⟪gec30_kayip⟫ (%⟪gec30_kayip_yuzde⟫)** | **⟪gec30w1_kayip⟫ (%⟪gec30w1_kayip_yuzde⟫)** |
+| Pencerelerdeki toplam istek | ⟪kart_pencere⟫ | ⟪gec30_pencere⟫ | ⟪gec30w1_pencere⟫ |
+
+Kafka’daki mesaj sayısı “gönderilen”den büyüktür: üretici bazı olayları bilerek iki kez gönderir ama bunları “gönderilen”e katmaz. Tekilleştirme olmasaydı çıktı gönderilenden fazla çıkardı; bizde temiz tablo bu kopyaları ayıklar. “Gönderilen” ile “sayılması gereken” arasındaki fark, eksik ya da `null` alan yüzünden doğrulamadan geçmeyen olaylardır; bunlar watermark kaybı sayılmaz. ⟪wm_yorum⟫ [Deney tablosu](../kanit/watermark-deneyi.csv) · [Koşu günlükleri ve sayımlar](../kanit/watermark/) · [Sayım kodu](../is/deney_kafka_sayim.py)
+
+**Hangisinden ödün verdik?** Senaryo kartında geç olayların gecikmesi en fazla 10 dakika, kayıp sınırı %1, uyarı süresi 30 saniyedir. Uzun watermark kaybı azaltır ama pencerenin kesinleşmesini geciktirir. Watermark’ı 10 dakika seçerek kart koşullarındaki geç olayların hiçbirini atmamayı hedefledik; ⟪wm_odun_yorum⟫ Bedeli durum (state) büyüklüğü ve pencerenin kesinleşmesinin 10 dakika gecikmesidir. 30 saniye hedefini `update` kipiyle koruyoruz: uyarı pencere kesinleşmeden ilk yığında çıkar, geç olaylarla güncellenebilir. Yani kesinlikten değil, durum maliyetinden ve uyarının sonradan düzeltilebilmesinden ödün verdik.
+
+**Yeniden başlatma deneyi.** Akışı `--cikti s3` ile başlattık. Üretici ⟪yb_sure⟫ saniye boyunca gönderirken ⟪yb_cokme_s⟫. saniyede Spark sürecini `SIGKILL` ile öldürdük; o an Kafka’da ⟪yb_cokme_kafka⟫ mesaj vardı. 15 saniye sonra akışı aynı deney adı ve checkpoint’le yeniden başlattık. Üretici bitince bekleyen veriyi işleyip konudaki bütün mesajları temiz tabloyla karşılaştırdık: sayılması gereken ⟪yb_gecerli⟫ olaydan ⟪yb_temiz_tekil⟫ tanesi temiz tablodaydı, kaybolan olay ⟪yb_kayip⟫, temiz tabloda iki kez yazılan `olay_id` ⟪yb_tekrar⟫, pencerelerdeki toplam ⟪yb_pencere⟫ oldu. ⟪yb_yorum⟫ [Deney kaydı](../kanit/yeniden-baslatma.csv) · [Günlükler ve sayım](../kanit/yeniden-baslatma/)
+
+Koray’ın daha önceki 220 olaylık kontrollü pilotu aynı davranışı küçük ölçekte göstermişti: 101 Kafka satırından 100 olay sayıldı, yeni veri olmadan yeniden başlatma sayımı değiştirmedi, %50 geçlik evresinde watermark dışındaki 10 olay sayıma girmedi. [Yerel akış pilotu](../kanit/akis-pilot.txt) · [Dört evrenin ölçümü](../kanit/akis-pilot.csv)
 
 Spark aynı checkpoint’le ofsetleri ve durumu geri alır. `foreachBatch` tekrar yürüyebilir. Delta `txnAppId` ve `txnVersion` ile aynı yığını ikinci kez commit etmez. Elasticsearch’te aynı `_id` yazılınca belge üzerine yazılır. Delta, ES ve konsol arasında tek bir atomik commit bulunmadığından kısmi başarı mümkündür. Konsol uyarısının yeniden yazılması mümkündür. Yeniden çalıştırırken mevcut checkpoint korunur. Yeni bağımsız çalışma için yeni deney adı ve konu seçilir. [Delta işlem kimliği](https://docs.delta.io/delta-streaming/) · [Akış kodu](../is/akis_iskelet.py)
 
+**Teslim garantisi, hedef bazında.** Checkpoint tek başına en az bir kez sağlar. Bunun üstüne Delta’da `txnAppId`/`txnVersion` ile idempotent commit ve watermark içinde `olay_id` tekilleştirmesi eklendiği için temiz Delta tablosu ve pencere sayımları **tam bir kez** davranır; üreticinin bilerek gönderdiği kopyalar da ayıklanır. Yeniden başlatma deneyi bunu ölçümle gösterir: ⟪yb_yorum_kisa⟫ Bu garanti watermark süresiyle sınırlıdır: 10 dakikadan geç gelen kopya ayıklanamaz, geç olay da sayıma girmez. Elasticsearch’e yazım **en az bir kez** gerçekleşir, kararlı `_id` sayesinde tekrar sonucu değiştirmez. Konsol uyarısı **en az bir kez**dir; aynı pencere için birden fazla satır çıkabilir.
+
 ## 9. Servis deposu ve arama (Z6, Z9)
 
-Elasticsearch’te sorgu deseni HTTP durum aralığı, zaman ve rota üzerinde filtre veya toplama. Her olay bir belge olur. `olay_zamani` türü `date`, `yontem` ve `yol` türü `keyword`, `durum` türü `integer`, `sure_ms` türü `double`. `dynamic: strict` şemayı sabitler. Kelime analizi kullanılmaz çünkü örnek arama ve toplama rota tam değeriyle çalışır. Belge anahtarı ham JSON’dan türetilen SHA-256’dır. Tek shard yerel deney için yeterliydi. Üretimde zaman bazlı indeksler, replika ve shard yükü ölçümü gerekir. [Eşleme ve yazıcı](../is/akis_iskelet.py)
+**Erişim deseni.** Servis deposunu sonuçlarımızı kimin, ne sıklıkla ve hangi sürede sorgulayacağına göre seçtik. Sıklıklar bir e-ticaret sitesinin işletimi için yaptığımız tasarım varsayımıdır; gecikme sınırı senaryo kartından, ölçülen p99 yerel kitten gelir.
 
-Örnek 5xx araması 293 eşleşme döndürdü. Aynı durum filtresiyle yol toplamasında `/sepet` 21 belgeyle kaydedilen ilk kovaydı. P99 için sorgu türü başına 100 süre alındı. Yakın sıra yöntemiyle (`ceil(0,99 × n)`) arama p99’u 8,082 ms, toplama p99’u 15,653 ms oldu. Bu yerel örnekte 2.000 ms sınırını karşıladılar. Üretim eşzamanlılığı ve indeks büyüklüğü için ayrı ölçüm gerekir. [Arama yanıtı](../kanit/es-arama.json) · [Toplama yanıtı](../kanit/es-toplama.json) · [Ham gecikmeler](../kanit/es-p99.csv)
+**Tablo 8.** Erişim desenleri.
+
+| Erişim | Kim | Sorgu | Sıklık (varsayım) | Sınır | Ölçülen p99 |
+|---|---|---|---|---|---:|
+| Son 5xx olayları | Uyarıyı alan nöbetçi mühendis | `durum` 500–599, `olay_zamani` azalan, ilk 5 | Uyarı başına birkaç kez; yoğun saatte dakikada birkaç | p99 ≤ 2.000 ms | 8,082 ms |
+| 5xx’in rotalara dağılımı | Pano, otomatik yenileme | Aynı filtre, `yol` kovaları | 30 saniyede bir (uyarı hedefiyle aynı ritim) | p99 ≤ 2.000 ms | 15,653 ms |
+| Saatlik trafik, rota başına 5xx | Analist, haftalık rapor | Delta üzerinde Spark | Günde birkaç kez | Dakikalar | toplu iş ⟪t_sure_dk⟫ dk |
+
+İlk iki erişim sık, düşük gecikmeli, süzme + toplama biçimindedir ve yazımı akıştan sürekli gelir; bu desen ters indeks ve sütun değerleri üzerinde toplama yapan bir arama motoruna uyar. Üçüncüsü seyrek ve gecikmeye toleranslıdır; servis deposuna kopyalanmaz, Delta’da kalır. **Veri modeli:** her log olayı tek bir belgedir (gömme; başka belgeye referans yok, çünkü sorgular tek olay üzerinde çalışır ve birleştirme gerektirmez). Elasticsearch’te sorgu deseni HTTP durum aralığı, zaman ve rota üzerinde filtre veya toplama. Her olay bir belge olur. `olay_zamani` türü `date`, `yontem` ve `yol` türü `keyword`, `durum` türü `integer`, `sure_ms` türü `double`. `dynamic: strict` şemayı sabitler. Kelime analizi kullanılmaz çünkü örnek arama ve toplama rota tam değeriyle çalışır. Belge anahtarı ham JSON’dan türetilen SHA-256’dır. Tek shard yerel deney için yeterliydi. Üretimde zaman bazlı indeksler, replika ve shard yükü ölçümü gerekir.
+
+**Shard anahtarı ve monoton anahtar riski.** Elasticsearch belgeyi `_id` değerinin hash’iyle shard’a yönlendirir. `_id` olarak SHA-256 kullandığımız için birden çok shard’a geçildiğinde yazımlar düzgün dağılır, sıcak shard oluşmaz. Anahtar olarak `olay_zamani` ile aralık bölümlemesi seçseydik H3’teki aralık yönteminin riskine düşerdik: zaman monoton artar, bu yüzden bütün yeni yazımlar en son aralığın shard’ına gider ve tepe saatte 12.000 olay/s tek düğüme yüklenir. Aynı risk 10× planındaki zaman bazlı indekslerde de vardır: yazımın tamamı güncel indekse gider. Bu yüzden güncel indeksin birincil shard sayısı yazma hızına göre, eski indekslerinki sorgu yüküne göre ayarlanmalıdır.
+
+**Neden Elasticsearch, MongoDB değil?** İki soru da metin alanında süzme ve kova toplaması gerektiriyor; şablon arama katmanını Elasticsearch ile tanımlıyor. MongoDB belge deposu olarak bu sorguları da çalıştırabilirdi ve H3’e göre normalde tutarlılığı seçer (PA/EC). Bizim servis sorgularımız ise tutarlılıktan çok düşük gecikme istiyor; Elasticsearch’ün ters indeksi ve toplama motoru bu iş için daha uygun. [Eşleme ve yazıcı](../is/akis_iskelet.py)
+
+Örnek 5xx araması 293 eşleşme döndürdü. Aynı durum filtresiyle yol toplamasında `/sepet` 21 belgeyle kaydedilen ilk kovaydı. Bu sonuç Şekil 5’teki toplu sıralamayla çelişmez: Elasticsearch tam `yol` değeriyle (`/urun/214`, `/urun/215` …) topladığı için ürün sayfalarının hataları ayrı kovalara bölünür, toplu iş ise bunları `/urun/{id}` rotasında birleştirir. Ayrıca indeks akış demosunun 293 hatalı olayını, Şekil 5 toplu hattın 14 günlük verisini içerir. P99 için sorgu türü başına 100 süre alındı. Yakın sıra yöntemiyle (`ceil(0,99 × n)`) arama p99’u 8,082 ms, toplama p99’u 15,653 ms oldu. Bu yerel örnekte 2.000 ms sınırını karşıladılar. Üretim eşzamanlılığı ve indeks büyüklüğü için ayrı ölçüm gerekir. [Arama yanıtı](../kanit/es-arama.json) · [Toplama yanıtı](../kanit/es-toplama.json) · [Ham gecikmeler](../kanit/es-p99.csv)
 
 İki isteğin değiştirdiği alanlar aşağıda. Her ikisi `web-loglari-arama/_search` yoluna gönderilir ve `durum` alanını 500–599 aralığına süzer. Arama son beş olayı döndürür. Toplama aynı olaylardan en çok görülen beş yolu getirir. [Tam sorgular](../README.md#2-akışı-çalıştır)
 
@@ -152,38 +249,41 @@ Gerçek veri için geçerli işleme şartı ve amaç belirlenir. Analitiğin ger
 
 ### Ham veri kusurları ve temizlik
 
-Yüksel’in yedi günlük koşusunu yeniden üretmek için UTC bitiş gününü 18 Kasım 2026 olarak sabitledik. Python doğrudan JSON anahtar varlığına bakarak eksik alan ile açık `null` değerini ayırdı. Spark şema uygulandıktan sonra ikisini de geçersiz saydı. Bu pilotun ham verisi, Spark sonuçları ve çizimler aynı üretici koşusuna aittir. [Kalite dökümü](../kanit/veri-kalitesi.csv) · [Spark çıktısı](../kanit/toplu-pilot.txt)
+Kirli veriyi yönergedeki büyüklükte, `--toplu 3000000 --gun 14` ile üretilen ham veride saydık. `analiz/kalite_s3.py` S3’teki JSONL satırlarına doğrudan bakarak eksik anahtarı açık `null` değerden ayırdı; Spark şema uygulandıktan sonra ikisini de geçersiz saydı. Kurallar Yüksel’in 10.000 satırlık ilk pilotundakiyle aynıdır. [Kalite dökümü](../kanit/toplu-3m/veri-kalitesi.csv) · [Spark çıktısı](../kanit/explain-toplu-3m.txt) · [Sayım kodu](../analiz/kalite_s3.py)
 
-**Tablo 4.** 10.000 satırlık yerel pilotun kalite sayımı.
+**Tablo 9.** 14 günlük ham verinin kalite sayımı.
 
 | Kontrol | Kayıt | Uygulanan karar |
 |---|---:|---|
-| Ham giriş | 10.000 satır | JSON şeması ile oku. |
-| Birebir tekrar | 24 satır | Bir örneği tut. |
-| Eksik anahtar | 11 satır | Dışarıda bırak. |
-| Açık `null` | 6 satır | Dışarıda bırak. |
-| Boş metin | 0 satır | Olduğunda dışarıda bırak. |
-| Tekilleştirme sonrası geçersiz | 17 satır | Analiz paydasına katma. |
-| Temiz, IP join öncesi ve sonrası | Her birinde 9.959 satır | Temiz veriyi Parquet ve Delta’ya yaz. |
+| Ham giriş | ⟪t_ham⟫ satır | JSON şeması ile oku. |
+| Birebir tekrar | ⟪t_tekrar⟫ satır | Bir örneği tut. |
+| Eksik anahtar | ⟪k_eksik⟫ satır | Dışarıda bırak. |
+| Açık `null` | ⟪k_null⟫ satır | Dışarıda bırak. |
+| Boş metin | ⟪k_bos⟫ satır | Olduğunda dışarıda bırak. |
+| Tekilleştirme sonrası geçersiz | ⟪t_gecersiz⟫ satır | Analiz paydasına katma. |
+| Temiz, IP join öncesi ve sonrası | Her birinde ⟪t_temiz⟫ satır | Parquet ve Delta’ya yaz. |
 
-![Türkiye saatine göre trafik](../kanit/saatlik-trafik.png)
+**Kirli veri kararı.** Kusurlu kayıtları düzeltmiyor, atıyoruz: eksik `durum` ya da `sure_ms` için doğru değeri tahmin edecek bilgi yok, varsayılan bir değer yazmak ise hata oranını ve ortalama süreyi bozar. Kusurlu kayıtların ham veri içindeki payı %⟪k_kusur_yuzde⟫ olduğu için atmak iki sorunun cevabını anlamlı ölçüde değiştirmez. Ayrı bir karantina tablosu kurmadık; her koşu atılan satır sayısını yazdırır ve ham veri 30 gün saklandığı için gerekirse yeniden incelenebilir. Tekrarlar ise tek örneğe indirilir, çünkü aynı isteği iki kez saymak trafiği ve hata sayısını şişirir.
 
-**Şekil 2.** Türkiye saatiyle saatlik istek sayısı. 22.00–22.59 aralığı 778 istekle pilotun en yoğun saatidir. [Spark saatlik sonuç](../kanit/saatlik-trafik.csv)
+![Türkiye saatine göre trafik](../kanit/toplu-3m/saatlik-trafik.png)
 
-![Rota başına HTTP 5xx sayısı](../kanit/rota-5xx.png)
+**Şekil 4.** 14 günde Türkiye saatine göre istek sayısı. En yoğun saat ⟪zirve_saat_araligi⟫ (⟪zirve_istek⟫ istek), en sakin saat ⟪dip_saat_araligi⟫ (⟪dip_istek⟫ istek); zirve en sakin saatin ⟪zirve_dip_kat⟫ katıdır. [Spark saatlik sonuç](../kanit/toplu-3m/saatlik-trafik.csv)
 
-**Şekil 3.** 5xx adedine göre ilk 10 rota. `/urun/{id}` 3.768 istekte 247 hata ile ilk sıradadır. [Spark rota sonucu](../kanit/rota-5xx.csv)
+![Rota başına HTTP 5xx sayısı](../kanit/toplu-3m/rota-5xx.png)
+
+**Şekil 5.** 5xx adedine göre ilk 10 rota. ⟪rota_yorum⟫ [Spark rota sonucu](../kanit/toplu-3m/rota-5xx.csv)
 
 <!-- sayfa -->
 
 ## 11. Bu sistem nerede kırılır? (Z11)
 
-**Tablo 5.** Üç kırılma noktası, gözlem ve müdahale.
+**Tablo 10.** Dört kırılma noktası, gözlem ve müdahale.
 
 | Nokta | Tetikleyen | Belirti ve kanıt | Üretim müdahalesi |
 |---|---|---|---|
 | Toplu Parquet üzerine yazımı | Yayımlanmış hedef üzerine dosyalar yazılırken Spark kesilir. | Yüksel’in canlı koşusunda `UNABLE_TO_INFER_SCHEMA`. Aynı işte Delta sürüm 0 ve 1.000 satır okunabildi. | Delta commit’iyle yayımla. Sıradan Parquet için yeni hedefe yaz, doğrulanmış manifest ile okuyucuyu geçir. |
-| Akış uyarısı birikmesi | Spark yığın süresi tetik aralığını aşar veya giriş Kafka okuma bütçesini geçer. | Koray’ın koşusunda Spark 5.000 ms yerine 9.826 ve 11.749 ms yığın süreleri yazdı. Uyarı 21,863 s’de çıktı. Tepe yükte hedef aşımı ölçülmedi. | Kafka gecikmesi ve en eski bekleyen olay yaşını izle. Durum maliyetini ve ES bulk yazımını ölç. Tüketim paralelliği ve yığın sınırını yük testine göre ayarla. |
+| Akış uyarısı birikmesi | Spark yığın süresi tetik aralığını aşar veya giriş Kafka okuma bütçesini geçer. | Koray’ın koşusunda Spark 5.000 ms yerine 9.826 ve 11.749 ms yığın süreleri yazdı. Uyarı 21,863 s’de çıktı. Canlı tepe deneyinde ⟪tepe_hiz⟫ olay/s’de ⟪tepe_geride⟫ yığın tetik aralığını aştı, en uzunu ⟪tepe_en_uzun_s⟫ s sürdü (Deney 4). | Kafka gecikmesi ve en eski bekleyen olay yaşını izle. Durum maliyetini ve ES bulk yazımını ölç. Tüketim paralelliği ve yığın sınırını yük testine göre ayarla. |
+| Akış işinin çökmesi | Spark süreci yarıda ölür (bellek, makine, elle `kill`). | Yeniden başlatmada ⟪yb_kayip⟫ olay kayboldu, ⟪yb_tekrar⟫ olay iki kez yazıldı (Deney 5). | Checkpoint’i dayanıklı depoda tut, işi otomatik yeniden başlat; her hedefe idempotent yaz. |
 | Tek Kafka broker ve tek kopya | Tek broker kapanır, erişimi kesilir veya diski kaybedilir. | Geçici broker durunca bölüm metadata isteği `_TRANSPORT` verdi. Disk korunarak yeniden açıldığında uç ofset toplamı 221 olarak okundu. | Üç broker ve kopya, `min.insync.replicas=2`, arızaya dayanıklı denetleyici düzeni, ayrı hata alanları. |
 
 ### Deney 1. Yazarken kesinti
@@ -204,6 +304,26 @@ Spark’ın 9.826 ve 11.749 ms yığın süreleri 5.000 ms tetik aralığını a
 
 Koray’ın çalışma alanında yerel akış pilotunun tek brokerı durduruldu. Kafka istemcisi sekiz bölümün metadata bilgisine erişirken `_TRANSPORT` hatası aldı. Yeniden başlatmanın ilk yoklaması da başarısız oldu. Sonraki açılışta brokerın hazır sinyalini bekledik. Sekiz bölümden okunan uç ofsetlerin toplamı kesinti öncesindeki 221 değerine eşitti. Bu deney süreç kesintisini ve korunmuş diskle yeniden açılışı kapsar. [Broker kesintisi kaydı](../kanit/kirilma-deneyi.txt)
 
+### Deney 4. Tepe yük ve tüketim kapasitesi
+
+Yönergenin önerdiği gibi yükü tepeye çıkardık. Akış 8 bölümlü konuda çalışırken üretici ⟪tepe_sure⟫ saniye boyunca saniyede ⟪tepe_hiz⟫ olay gönderdi (toplam ⟪tepe_gonderilen⟫). Ayrıca 1 ve 8 bölümlü konulara önceden biriktirilen olayların ne hızla eridiğini ölçtük (Bölüm 8).
+
+- **Ne gördük:** ⟪tepe_yorum⟫ Birikim deneyinde tek bölüm ⟪bk1_hiz⟫, sekiz bölüm ⟪bk8_hiz⟫ olay/s işledi; senaryonun tepe hızı 12.000 olay/s’dir.
+- **Neye bakarak:** Spark günlüğündeki “Current batch is falling behind” uyarıları ve yığın süreleri; birikim deneyinde Spark’ın ilerleme raporundaki mikro-yığın başına girdi satırı ve süre.
+- **Gerçek sistemde:** Kafka tüketici gecikmesini (consumer lag) ve en eski bekleyen olayın yaşını izler, gecikme 30 saniyelik hedefi tehdit edince yürütücü sayısını bölüm sayısına kadar artırırdık. Bölüm sayısını Bölüm 8’deki hesapla ⟪bk_onerilen_bolum⟫ seçerdik.
+
+[Tepe yük ve birikim kayıtları](../kanit/bolum-kapasitesi/)
+
+### Deney 5. Akış işinin çökmesi
+
+Bölüm 8’deki yeniden başlatma deneyidir: Spark süreci üretici gönderirken `SIGKILL` ile öldürüldü ve aynı checkpoint’le yeniden başlatıldı.
+
+- **Ne gördük:** ⟪yb_yorum⟫
+- **Neye bakarak:** Kafka’daki bütün mesajları akışla aynı doğrulamadan geçirip temiz Delta’daki `olay_id`’lerle karşılaştıran sayım (`is/deney_kafka_sayim.py`); temiz tablodaki satır ve tekil kimlik sayısı.
+- **Gerçek sistemde:** İşi bir orkestratörle (ör. Kubernetes ya da YARN) otomatik yeniden başlatır, checkpoint’i çoğaltılmış nesne deposunda tutardık. Delta dışındaki hedeflere de olay kimliğiyle idempotent yazardık.
+
+[Deney kaydı](../kanit/yeniden-baslatma.csv) · [Günlükler](../kanit/yeniden-baslatma/)
+
 ### Arıza anında neye bakarız?
 
 1. Uyarı gecikiyorsa son başarılı mikro-yığın ve bölüm ofsetleri kontrol edilir. Birikim artarken batch süresi ve Elasticsearch bulk hataları birlikte gözlenir.
@@ -212,11 +332,21 @@ Koray’ın çalışma alanında yerel akış pilotunun tek brokerı durduruldu.
 
 ## 12. Yapay zekâ kullanım beyanı (Z12)
 
-Proje ChatGPT’de başlatıldı. Yüksel’in taslağında PySpark toplu işinin ve deney betiklerinin taslağı için ChatGPT kullanıldığı belirtiliyor. Bu devralma oturumunda Koray’ın çalışma alanında Codex, Z1 hesabını, yerel pilot üretme ve ölçüm dışa aktarma kodunu, grafikleri, ortak CSV’yi, mimari şemayı, README’yi, bütünleşik rapor ve sunum taslaklarını hazırladı. Codex aynı ortamda sabit tarihli Spark toplu pilotunu ve ayrı yerel Kafka/Spark akış pilotunu yürüttü. Grup teslimden önce kodu, bulguları ve beyanı inceleyip onaylar. [Yüksel’in taslağı](../kanit/yuksel/BSM461-Yuksel-Rapor-Bolumleri.md)
+Yapay zekâ araçlarını kod, deney betiği ve rapor metni için kullandık. Rapordaki ölçüm sayılarını araçlar yazmadı; `kanit/` altındaki betik çıktılarından geldiler ve her biri `kanit/olcumler.csv`’de kaynağıyla durur.
+
+**Tablo 11.** Hangi araç, hangi adımda, ne kadarı.
+
+| Araç | Adım | Ne üretti | Ne kadarı |
+|---|---|---|---|
+| ChatGPT | Başlangıç; Yüksel’in toplu hattı (Adım 6, 8, 10) | PySpark toplu işi ile biçim, Delta ve kesinti deney betikleri | İlk taslaklar (Yüksel’in beyanı); son hâlleri Yüksel düzenledi |
+| Codex | Koray’ın bütünleştirme çalışması (Adım 4, 7, 11, 15–16) | Z1 hesabı, yerel pilot üretimi ve ölçüm dışa aktarma kodu, grafikler, ortak ölçüm CSV’si, mimari şema, README, ilk bütünleşik rapor ve sunum taslakları | Bu dosyaların taslağının tamamı. Codex sabit tarihli toplu pilotu ve 220 olaylık akış pilotunu Koray’ın bilgisayarında çalıştırdı |
+| Claude (Anthropic) | İnceleme ve tamamlama, 27 Kasım–3 Aralık | Raporun yönergeye göre incelenmesi. Rapor metninde Özet’teki soru tablosu, Bölüm 4’teki H1 eşik kararı, Bölüm 5’teki nesne deposu bedeli, Bölüm 6’daki PACELC tablosu, Bölüm 8’deki konu tasarımı, üretici ayarları, deney anlatımları ve teslim garantisi, Bölüm 9’daki erişim deseni ve shard metinleri, Bölüm 11’deki Deney 4–5. Kodda `deneyler/` klasörü, `is/deney_kafka_sayim.py`, `is/deney_tuketim_hizi.py`, `is/toplu_karar_deneyi.py`, `analiz/kalite_s3.py` | Sayılan metinlerin ve dosyaların tamamı. Deney sayıları tablolara `deneyler/ozet.py` ile betik çıktılarından aktarıldı |
+
+Mimari kararları ve gerekçelerini grup olarak savunuyoruz; teslimden önce kodu, bulguları ve bu beyanı inceleyip onaylıyoruz. [Yüksel’in taslağı](../kanit/yuksel/BSM461-Yuksel-Rapor-Bolumleri.md) · [Deney betikleri](../deneyler/OKU.md)
 
 ### Ek A. Ham veri sözlüğü
 
-**Tablo 6.** İki hattın sentetik web logu alanları.
+**Tablo 12.** İki hattın sentetik web logu alanları.
 
 | Alan | Ham tür | Açıklama ve örnek |
 |---|---|---|
@@ -229,11 +359,20 @@ Proje ChatGPT’de başlatıldı. Yüksel’in taslağında PySpark toplu işini
 | `sure_ms` | Sayı | Yanıt süresi, `10,2` ms. |
 | `ajan` | Metin | Kullanıcı ajanı, `Mozilla/5.0 (iPhone)`. |
 
-Örnek kayıtlarda eksik `bayt` alanı ve IP dağılımında çarpıklık görülür. Yerel pilotta aynı JSON’un 24 tekrarı görüldü. %30 geç veri koşusunun sonucu, geç olayların eski pencerelere katkısını gösterir. [Sentetik örnekler](../kanit/log-ornekleri.jsonl) · [Bölümleme](../kanit/kafka-bolumleme.csv) · [Geç veri koşusu](../kanit/gec-30-rapor.txt)
+Verideki dört kusurun her biri verimizde görüldü. **Çarpık anahtar:** en sık IP olayların %16,30’unu üretti (Bölüm 6). **Geç olay:** kart oranlı koşuda sayılması gereken ⟪kart_gecerli⟫ olaydan ⟪kart_gec⟫ tanesi en az 30 saniye geç geldi (Tablo 7). **Tekrar:** 14 günlük ham veride aynı JSON ⟪t_tekrar⟫ kez tekrarlandı. **Kirli kayıt:** ⟪k_kusurlu⟫ satırda eksik, `null` ya da boş alan vardı (Tablo 9). [Sentetik örnekler](../kanit/log-ornekleri.jsonl) · [Bölümleme](../kanit/kafka-bolumleme.csv) · [Kalite dökümü](../kanit/toplu-3m/veri-kalitesi.csv)
+
+### Ek B. Ortam kanıtı
+
+![dogrula.sh --tam çıktısı](../kanit/ortam.png)
+
+**Şekil 6.** `./dogrula.sh --tam` çıktısı (⟪ortam_tarih⟫). Kafka, S3, DuckDB, Elasticsearch ve Spark → S3/Delta/Kafka denemeleri. [Metin çıktısı](../kanit/ortam.txt)
 
 ### Kaynakça
 
 - BSM 461 Büyük Veriye Giriş Dönem Projesi Ödev Yönergesi, Bölüm 1, 3–7, 8.2 ve 10. Ders kapsamında paylaşılan `Proje-Odevi.pdf`.
+- BSM 461 Hafta 1 Ders Notu, “Veri Tek Makineye Sığmadığında”, §3 Üç darboğaz ve §7 Tek makine 2026’da nereye kadar gider?
+- BSM 461 Hafta 3 Ders Notu, §3 Bölümleme yöntemleri ve sıcak nokta ölçütü, §5.3 PACELC.
+- BSM 461 Hafta 5 Ders Notu, §5.1–5.2 Reduce tarafı ve map tarafı (broadcast) join.
 - Apache Kafka 4.0. [Tasarım](https://kafka.apache.org/40/design/design/)
 - librdkafka 2.6.1. [Üretici bölümleyicisi](https://github.com/confluentinc/librdkafka/blob/v2.6.1/CONFIGURATION.md)
 - Apache Spark 3.5 serisi. [Structured Streaming](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html) · [Kafka bağlantısı](https://spark.apache.org/docs/3.5.6/structured-streaming-kafka-integration.html)
@@ -245,14 +384,14 @@ Proje ChatGPT’de başlatıldı. Yüksel’in taslağında PySpark toplu işini
 
 ## 13. Katkı beyanı
 
-1. **Koray Temizkan** — Kafka bölümleme karşılaştırması, Spark akış hattı, Delta ve Elasticsearch yazımı, akış pencereleri ve ilgili deneyler. Yerel bütünleştirme çalışmasını yürüttü. Bu oturumdaki yeni otomasyon ve belge taslakları Codex desteğiyle hazırlandı.
-2. **Yüksel** — Toplu Spark hattı, IP boyutuyla birleştirme ve iki toplu sorgu. Dosya biçimi, Spark performansı, Delta zaman yolculuğu, kasıtlı hata ve canlı kesinti deneyleri ile bunların kanıtları ve rapor bölümleri.
-3. **Ali** — İlk iş bölümünde Z1, Z10 ve raporun bütünleştirilmesi görevleri kendisine ayrıldı. Bu belgede Ali adına doğrulanmış kod, deney veya rapor katkısı kaydedilmedi. Bu görevlerin burada sunulan çıktıları Koray’ın devralma oturumunda Codex desteğiyle hazırlandı.
+1. **Koray Temizkan** — Kafka bölümleme karşılaştırması, Spark akış hattı, Delta ve Elasticsearch yazımı, akış pencereleri ve ilgili deneyler. Yerel bütünleştirme çalışmasını yürüttü. Bu çalışmadaki otomasyon ve belge taslakları Codex desteğiyle hazırlandı.
+2. **Yüksel Çoban** — Toplu Spark hattı, IP boyutuyla birleştirme ve iki toplu sorgu. Dosya biçimi, Spark performansı, Delta zaman yolculuğu, kasıtlı hata ve canlı kesinti deneyleri ile bunların kanıtları ve rapor bölümleri.
+3. **Ali ⟪Ali soyadı⟫** — İlk iş bölümünde kendisine ayrılan Z1, Z10 ve bütünleştirme görevlerini Koray Codex desteğiyle yaptı. Son iki haftada Claude ile hazırlanan deney betiklerini (Bölüm 12) kendi bilgisayarında çalıştırdı: watermark, yeniden başlatma, bölüm kapasitesi ve tepe yük deneyleri ile 3 milyon satırlık toplu ölçümler. Ortam ve Spark UI ekran görüntülerini aldı, README ile sıfırdan çalıştırma testini yaptı, sonuçları ölçüm tablosuna ve rapora aktardı. Commit’leri: ⟪Ali’nin commit kimlikleri⟫.
 
 **Grup onayı ve imzalar**
 
 Koray Temizkan  __________________________________
 
-Yüksel  __________________________________________
+Yüksel Çoban  ____________________________________
 
-Ali  ______________________________________________
+Ali ⟪Ali soyadı⟫  _________________________________

@@ -1,6 +1,6 @@
 # BSM461 · Web sunucu log analizi
 
-**Şube 1A · Grup B201210555 · Koray Temizkan, Yüksel, Ali**
+**Şube 1A · Grup B201210555 · Şablon 1 · Koray Temizkan, Yüksel Çoban, Ali**
 
 E-ticaret logları Kafka → Spark Structured Streaming → Delta ve Elasticsearch hattından geçer. Akış, 5xx hata oranı eşiğini ve rota başına ortalama yanıt süresini izler. Toplu iş, SeaweedFS’teki JSONL dosyalarını temizler, IP boyutuyla birleştirir, Parquet ve Delta’ya yazar. Son iki sorgu Türkiye saatine göre trafik yoğunluğunu ve en çok 5xx üreten rotaları gösterir.
 
@@ -21,7 +21,9 @@ sudo docker compose ps -a
 sudo ./dogrula.sh --tam
 ```
 
-`s3-kur` tamamlanınca `ham`, `islenmis` ve `tablolar` kovaları hazırdır. Projenin Compose uyarlaması S3 sağlık kontrolünü Docker ağındaki `s3:9333` adresine yapar. Kafka host portu 9092, S3 portu 8333, Elasticsearch portu 9200, Spark UI portu 4040’tır. Spark UI iş çalışırken görünür. Kibana isteğe bağlı `pano` profiliyle çalışır. Demo, Elasticsearch REST API’si ve Spark konsolunu kullanır.
+`s3-kur` tamamlanınca `ham`, `islenmis` ve `tablolar` kovaları hazırdır.
+
+**Kitten farklar.** `docker-compose.yml`’de yalnız S3 sağlık kontrolü değişti: kontrol `localhost:9333` yerine Docker ağındaki `s3:9333` adresine yapılır. `araclar/uretici.py`’ye `--kafka-anahtar ip|yol|ip-yol` seçeneği eklendi (varsayılan kitteki gibi `ip`) ve toplu üretim fonksiyonu yerel pilot için dışarıdan istemci ve bitiş günü alabilir hâle geldi; üretilen veri değişmedi. Kafka host portu 9092, S3 portu 8333, Elasticsearch portu 9200, Spark UI portu 4040’tır. Spark UI iş çalışırken görünür. Kibana isteğe bağlı `pano` profiliyle çalışır. Demo, Elasticsearch REST API’si ve Spark konsolunu kullanır.
 
 ## 2. Akışı çalıştır
 
@@ -105,18 +107,35 @@ Yerel pilotta sırasıyla 100, 100, 200 ve 210 temiz olay ile aynı pencere topl
 
 ## 3. Toplu hattı çalıştır
 
-Aşağıdaki üretici komutu yeni bir kurulum veya atılabilir ham veri içindir. `--toplu` üretimi varsayılan olarak `s3://ham/log/` altındaki eski logları siler. Toplu iş de belirtilen Parquet ve Delta hedefleri üzerine yazar. Mevcut ölçüm ya da arşivi korumak için aşağıdaki yerel pilot yolunu kullanın. `--ekle` ham veriyi korur ve sonraki koşunun veri büyüklüğünü değiştirir.
+Aşağıdaki üretici komutu yeni bir kurulum veya atılabilir ham veri içindir. `--toplu` üretimi varsayılan olarak `s3://ham/log/` altındaki eski logları siler. Toplu iş de belirtilen Parquet ve Delta hedefleri üzerine yazar. Mevcut ölçüm ya da arşivi korumak için Bölüm 5’teki yerel pilot yolunu kullanın. `--ekle` ham veriyi korur ve sonraki koşunun veri büyüklüğünü değiştirir.
 
 ```bash
 sudo docker compose exec -T araclar python araclar/uretici.py \
-  --grup B201210555 --sablon log --toplu 10000 --gun 7
+  --grup B201210555 --sablon log --toplu 3000000 --gun 14
 
-sudo docker compose exec -T spark spark-submit is/toplu_log.py
+sudo docker compose exec -T spark spark-submit is/toplu_log.py --analiz-cikti kanit/toplu-3m
 ```
 
-Ham JSONL `s3://ham/log/tarih=…/`, IP boyutu `s3://ham/boyut/log/ip_bilgisi.csv` altındadır. İki toplu hedef `s3a://islenmis/toplu-log/` ve `s3a://tablolar/toplu-log` yoluna yerel tarihe göre bölümlenir. `is/toplu_log.py --analiz-cikti <dizin>` ayrıca iki küçük sonuç CSV’si ve tarih filtreli Parquet planı üretir. Z2, Z4, Z5 ve Z7 deney komutları kanıtların ve Yüksel’in rapor bölümlerinin başındadır. [Yüksel’in deneyleri](kanit/yuksel/BSM461-Yuksel-Rapor-Bolumleri.md)
+Ham JSONL `s3://ham/log/tarih=…/`, IP boyutu `s3://ham/boyut/log/ip_bilgisi.csv` altındadır. İki toplu hedef `s3a://islenmis/toplu-log/` ve `s3a://tablolar/toplu-log` yoluna yerel tarihe göre bölümlenir. `is/toplu_log.py --analiz-cikti <dizin>` ayrıca iki küçük sonuç CSV’si ve tarih filtreli Parquet planı üretir. Z2, Z4, Z5 ve Z10 ölçümlerinin hepsi Bölüm 4’teki `deneyler/04_toplu_3m.sh` ile alınır; Z7 deney komutları Yüksel’in rapor bölümlerinin başındadır. [Yüksel’in deneyleri](kanit/yuksel/BSM461-Yuksel-Rapor-Bolumleri.md)
 
-## 4. Tarihi sabitlenmiş pilotu ve grafikleri yeniden üret
+## 4. Deneyleri yeniden üret
+
+Rapordaki Z2, Z4, Z5, Z8, Z10 ve Z11 ölçümlerinin hepsi `deneyler/` altındaki betiklerle tek komutla yeniden alınır (kit çalışırken, toplam ~1,5–2 saat). Her betik çıktısını `kanit/` altına yazar; `deneyler/ozet.py` sonuçları `kanit/deney-ozeti.md`’de toplar ve `kanit/olcumler.csv`’ye ekler. Ayrıntı: [deneyler/OKU.md](deneyler/OKU.md)
+
+```bash
+sudo bash deneyler/hepsi.sh        # 00 ortam · 01 watermark · 02 yeniden başlatma · 03 bölüm kapasitesi ve tepe yük · 04 toplu 3M
+sudo bash deneyler/05_spark_ui.sh  # Spark UI ekran görüntüleri için (bilgisayar başındayken)
+python3 deneyler/ozet.py --doldur  # rapor ve sunumdaki ölçüm alanlarını doldurur
+```
+
+| Betik | Ölçtüğü | Kanıt |
+|---|---|---|
+| `01_watermark.sh` | Kart oranı, %30 ve %30 + 1 dk watermark ile sayıma girmeyen olay | `kanit/watermark-deneyi.csv`, `kanit/watermark/` |
+| `02_yeniden_baslatma.sh` | `SIGKILL` sonrası aynı checkpoint’le kayıp ve çift yazım | `kanit/yeniden-baslatma.csv`, `kanit/yeniden-baslatma/` |
+| `03_bolum_kapasitesi.sh` | Bir ve sekiz bölümün tüketim hızı, canlı tepe yükü | `kanit/bolum-kapasitesi/` |
+| `04_toplu_3m.sh` | 3 milyon satırda kirli veri, biçim/kodek, dosya düzeni, toplu iş, broadcast kararı | `kanit/toplu-3m/`, `kanit/explain-toplu-3m.txt`, `kanit/explain-karar-deneyi.txt` |
+
+## 5. Tarihi sabitlenmiş 10.000 satırlık ilk pilotu yeniden üret
 
 Bu yol Docker verisinden ayrı bir dizin açar. Yerel Spark koşusu için Java 17 ve Python gerekir. `PYSPARK_PYTHON` Spark’ın sanal ortam Python’unu kullanmasını sağlar.
 
@@ -144,13 +163,16 @@ python analiz/kapasite.py
 
 Kalite ayrımı `$PILOT/veri-kalitesi.csv`, sonuçlar ve iki PNG `$PILOT/sonuc` altındadır. Pilot, Yüksel’in deneyiyle aynı UTC bitiş gününü ve grup tohumunu kullanır.
 
-## 5. Rapor, sunum ve kanıtlar
+## 6. Rapor, sunum ve kanıtlar
 
 - [Rapor PDF](belgeler/BSM461_Proje_1A_B201210555.pdf) · [Düzenlenebilir rapor](belgeler/rapor.md)
 - [Sunum PDF](belgeler/BSM461_Proje_1A_B201210555_sunum.pdf) · [Düzenlenebilir sunum](belgeler/sunum.md)
-- [Ölçümler](kanit/olcumler.csv) · [Kapasite hesabı](kanit/kapasite.csv) · [Kırılma kanıtı](kanit/kirilma-deneyi.txt) · [Spark planı](kanit/explain-toplu.txt) · [Akış pilotu](kanit/akis-pilot.csv)
-- [Veri kalitesi](kanit/veri-kalitesi.csv) · [Saatlik trafik](kanit/saatlik-trafik.png) · [Rota başına 5xx](kanit/rota-5xx.png)
+- [Ölçümler](kanit/olcumler.csv) · [Deney özeti](kanit/deney-ozeti.md) · [Kapasite hesabı](kanit/kapasite.csv) · [Kırılma kanıtı](kanit/kirilma-deneyi.txt) · [Ortam](kanit/ortam.png)
+- [Watermark deneyi](kanit/watermark-deneyi.csv) · [Yeniden başlatma](kanit/yeniden-baslatma.csv) · [Bölüm kapasitesi](kanit/bolum-kapasitesi/)
+- [Toplu planlar](kanit/explain-toplu-3m.txt) · [Performans kararı](kanit/explain-karar-deneyi.txt) · [Spark UI](kanit/spark-ui-gorev-dagilimi.png)
+- [Veri kalitesi](kanit/toplu-3m/veri-kalitesi.csv) · [Saatlik trafik](kanit/toplu-3m/saatlik-trafik.png) · [Rota başına 5xx](kanit/toplu-3m/rota-5xx.png)
+- 10.000 satırlık ilk pilot: [plan](kanit/explain-toplu.txt) · [kalite](kanit/veri-kalitesi.csv) · [grafikler](kanit/saatlik-trafik.png) · [akış pilotu](kanit/akis-pilot.csv)
 
-PDF’leri güncellemek için `python -m pip install Markdown weasyprint` ve `python belgeler/pdf_uret.py` çalıştırın. Kapakta teslim commit’i ve katkı sayfasında üç üyenin grup onayı teslim sırasında tamamlanır.
+PDF’leri güncellemek için `python -m pip install Markdown weasyprint` ve `python belgeler/pdf_uret.py` çalıştırın. Betik, raporda doldurulmamış ⟪…⟫ alanı ya da eksik görsel varsa PDF üretmez. Kapaktaki teslim commit’i `git rev-parse teslim` çıktısıdır.
 
 Yerel geliştirmeyi durdurmak için `sudo docker compose stop` kullanın. Kit tek Kafka brokerı, tek SeaweedFS düğümü, yerel Spark ve güvenliği kapalı tek Elasticsearch düğümü çalıştırır. Gerçek istemci kayıtlarını bu kurulumda kullanmayın.

@@ -130,9 +130,6 @@ Z11 canlı yazma kesintisi,delta_sonra,1000,satır,1,3010000,gözlem,Yüksel,kan
 Z11 canlı yazma kesintisi,delta_son_surumu,0,sürüm,1,3010000,gözlem,Yüksel,kanit/yuksel/delta-parquet-canli-kesinti.txt,Windows / Docker Compose
 Z11 canlı yazma kesintisi,parquet_once,1000,satır,1,3010000,gözlem,Yüksel,kanit/yuksel/delta-parquet-canli-kesinti.txt,Windows / Docker Compose
 Z11 canlı yazma kesintisi,parquet_sonra,UNABLE_TO_INFER_SCHEMA,durum,1,3010000,gözlem,Yüksel,kanit/yuksel/delta-parquet-canli-kesinti.txt,Windows / Docker Compose
-Koray son yerel akış kontrolü,uretilen_olay,500,olay/belge,1,500,grup üyesi beyanı,Koray Temizkan,Koray’ın devralma isteğinde bildirdiği sonuç,önceki Linux Mint / Compose kontrolü
-Koray son yerel akış kontrolü,pencere_sayimi,500,olay/belge,1,500,grup üyesi beyanı,Koray Temizkan,Koray’ın devralma isteğinde bildirdiği sonuç,önceki Linux Mint / Compose kontrolü
-Koray son yerel akış kontrolü,elasticsearch_belge,500,olay/belge,1,500,grup üyesi beyanı,Koray Temizkan,Koray’ın devralma isteğinde bildirdiği sonuç,önceki Linux Mint / Compose kontrolü
 Z11 geçici Kafka broker kesintisi,kesinti_oncesi_bolum,8,bölüm,1,221,gözlem,Koray çalışma alanı / Codex,kanit/kirilma-deneyi.txt,"Kafka 4.0.0, tek broker, veri dizini korunarak yeniden açıldı"
 Z11 geçici Kafka broker kesintisi,kesinti_hatasi,_TRANSPORT,durum,1,221,gözlem,Koray çalışma alanı / Codex,kanit/kirilma-deneyi.txt,"Kafka 4.0.0, tek broker, veri dizini korunarak yeniden açıldı"
 Z11 geçici Kafka broker kesintisi,sonraki_uc_ofset_toplami,221,olay,1,221,gözlem,Koray çalışma alanı / Codex,kanit/kirilma-deneyi.txt,"Kafka 4.0.0, tek broker, veri dizini korunarak yeniden açıldı"

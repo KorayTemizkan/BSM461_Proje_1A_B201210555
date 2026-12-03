@@ -1,29 +1,31 @@
 # Web sunucu log analizi
 
-**BSM461 · Şube 1A · B201210555**
+**BSM461 · Şube 1A · B201210555 · Şablon 1**
 
 ![Akış ve toplu hatların ortak omurgası](mimari.svg)
 
-Koray Temizkan · Yüksel · Ali
+Koray Temizkan · Yüksel Çoban · Ali ⟪Ali soyadı⟫
+
+**0–2. dakika · Anlatan: Koray Temizkan** — her kutuda ne var
 
 <!-- sayfa -->
 
-# Kafka bölümleme ve uyarı
+# İki karar, ölçümleriyle
 
-**2–5. dakika · İki karar**
+**2–5. dakika · Anlatan: Koray Temizkan (bölümleme), Ali ⟪Ali soyadı⟫ (watermark)**
 
-| Karar | Dayanak |
+| Karar | Ölçüm |
 |---|---|
-| Sekiz Kafka bölümü ve IP–yol anahtarı | 50.000 olaylık benzetimde en dolu bölüm / ortalama oranı IP ile **1,7202**, yol ile **2,0685**, IP–yol ile **1,3238**. |
-| 20 saniyelik pencere ve 10 dakika watermark | Pencere güncellenirken uyarı üretir. 50 sentetik `503` için Kafka onayından konsol uyarısına **21,863 saniye** geçti. Hedef **30 saniye**. |
+| 8 Kafka bölümü, IP–yol anahtarı | En dolu bölüm ÷ ortalama: IP **1,72**, yol **2,07**, IP–yol **1,32** (sıcak nokta sınırı 1,5). Bir bölüm **⟪bk1_hiz⟫ olay/s** eritiyor → tepe 12.000 olay/s için en az **⟪bk_min_bolum⟫** bölüm. |
+| 10 dakika watermark, 20 s pencere | Aynı süre, %30 geç veri: 10 dk watermark **%⟪gec30_kayip_yuzde⟫**, 1 dk watermark **%⟪gec30w1_kayip_yuzde⟫** olay kaybetti. Kart oranında kayıp **%⟪kart_kayip_yuzde⟫** (sınır %1). |
 
-Tepe yük **12.000 olay/s**. Beş saniyede 20.000 ofset okuma sınırı tepeyi karşılamak için yükseltilip yük altında sınanmalı.
+Uyarı `update` kipinde pencere kesinleşmeden çıkar: Kafka onayından konsol uyarısına **21,863 s** (hedef 30 s).
 
 <!-- sayfa -->
 
 # Akışı çalışırken göster
 
-**5–7. dakika · Canlı demo**
+**5–7. dakika · Canlı demo · Anlatan: Koray Temizkan**
 
 1. Yeni `demo` kimliğiyle Spark akışını `--goster` ve Elasticsearch çıkışıyla başlat.
 2. İkinci terminalden B201210555 üreticisini çalıştır. Konsolda pencere ve rota güncellemelerini göster.
@@ -31,43 +33,43 @@ Tepe yük **12.000 olay/s**. Beş saniyede 20.000 ofset okuma sınırı tepeyi k
 
 **Kayıtlı demo çıktısı** · `5xx eşiği · 50/50 · %100`
 
-Kanıtlar `kanit/uyari-akis.log`, `kanit/es-arama.json` ve `kanit/es-toplama.json` dosyalarında.
+Canlı gösterim aksarsa yedek ekran kaydına geçilir. Kanıtlar `kanit/uyari-akis.log`, `kanit/es-arama.json` ve `kanit/es-toplama.json` dosyalarında.
 
 <!-- sayfa -->
 
-# Yazarken Spark kesilirse
+# Nerede kırılır?
 
-**7–9. dakika · Yüksel’in canlı kesinti deneyi**
+**7–9. dakika · Anlatan: Yüksel Çoban**
 
-| Hedef | Yazma başlamadan | `Ctrl+C` sonrasında |
-|---|---|---|
-| Delta | Sürüm 0 · 1.000 satır | **Sürüm 0 · 1.000 satır okunabildi** |
-| Normal Parquet | 1.000 satır | **`UNABLE_TO_INFER_SCHEMA`** |
+| Deney | Ne oldu |
+|---|---|
+| Spark 3.010.000 satırı yazarken `Ctrl+C` | Delta: **sürüm 0 · 1.000 satır okunabildi** · Parquet: **`UNABLE_TO_INFER_SCHEMA`** |
+| Akış işi `SIGKILL` ile çöktü, aynı checkpoint’le döndü | Kaybolan olay **⟪yb_kayip⟫**, iki kez yazılan olay **⟪yb_tekrar⟫** |
+| Tepe yük: ⟪tepe_hiz⟫ olay/s | ⟪tepe_geride⟫ mikro-yığın 5 s tetiği aştı, en uzunu ⟪tepe_en_uzun_s⟫ s |
 
-3.010.000 ham satırlık kaynaktan üzerine yazım başlatıldı. Başarılı Delta commit’i kaldı.
-
-Diğer kırılma noktaları akış yığını birikmesi ve tek Kafka broker kesintisi.
+Delta’nın commit günlüğü yarım yazımı görünmez kılar. Checkpoint ve idempotent Delta yazımı çökmeden sonra her olayı bir kez sayar.
 
 <!-- sayfa -->
 
-# En çok 5xx hangi rotada?
+# 14 günde trafik ve hatalar
 
-**9–10. dakika · Yedi günlük Spark pilotu**
+**9–10. dakika · 3 milyon olay · Anlatan: Ali ⟪Ali soyadı⟫**
 
-![HTTP 5xx adedine göre rotalar](../kanit/rota-5xx.png)
+![HTTP 5xx adedine göre rotalar](../kanit/toplu-3m/rota-5xx.png)
 
-`/urun/{id}` rotasında **3.768 isteğin 247’si** HTTP 5xx döndürdü. Rota, hata adedinde ilk sıradaydı.
+⟪rota_kisa⟫ En yoğun saat ⟪zirve_saat_araligi⟫ (⟪zirve_istek⟫ istek).
 
 <!-- sayfa -->
 
 # Sorular
 
-**10–12. dakika**
+**10–12. dakika · Herkes cevaplar**
 
 | Senaryo hedefi | Yerel kanıt |
 |---|---|
 | 30 saniyede uyarı | 21,863 saniye, bir koşu |
+| Geç veriden kayıp ≤ %1 | Kart oranında %⟪kart_kayip_yuzde⟫ |
 | Servis p99 ≤ 2.000 ms | Arama 8,082 ms, toplama 15,653 ms, her biri 100 tekrar |
-| 30 günlük ham saklama | Yaklaşık 690 GB hesaplanan ham JSONL hacmi |
+| 30 günlük ham saklama | Yaklaşık 690 GB ham JSONL; Zstandard Parquet’te JSON boyutunun %⟪zstd_json_oran⟫ kadarı |
 
 [Proje deposu](https://github.com/KorayTemizkan/BSM461_Proje_1A_B201210555)
