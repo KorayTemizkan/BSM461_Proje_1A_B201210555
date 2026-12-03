@@ -53,8 +53,8 @@ def hata_grafigi(satirlar, hedef):
     eksen.barh(rotalar, adetler, color=["#065d67" if n == zirve else "#71a8b5" for n in adetler])
     eksen.set(xlim=(0, zirve * 1.14), xlabel="HTTP 5xx sayısı")
     eksen.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=6))
-    for rota, adet in zip(rotalar, adetler):
-        eksen.text(adet + zirve * 0.015, rota, str(adet), va="center", color="#124a56")
+    for i, (rota, adet) in enumerate(zip(rotalar, adetler)):
+        eksen.text(adet + zirve * 0.015, i, str(adet), va="center", color="#124a56")
     sekil.savefig(hedef, dpi=180)
     plt.close(sekil)
 

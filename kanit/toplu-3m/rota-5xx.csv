@@ -1,0 +1,11 @@
+rota,istek,hata_5xx,hata_yuzde
+/urun/{id},1149195,73498,6.4
+/static/logo.png,153612,9904,6.45
+/yardim,153191,9899,6.46
+/sepet,153051,9826,6.42
+/odeme,152958,9823,6.42
+/urunler,154296,9817,6.36
+/giris,153627,9800,6.38
+/kampanya,152706,9784,6.41
+/static/app.js,153234,9760,6.37
+/api/stok/{id},153538,9741,6.34

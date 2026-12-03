@@ -1,0 +1,2 @@
+Kalite: 3000000 satır · 5769 tekrar · 6018 kusurlu · 14 dosya
+SONUC_JSON {"ham_satir": 3000000, "ayni_json_tekrari": 5769, "eksik_alan": 3063, "null_deger": 2955, "bos_metin": 0, "eksik_null_veya_bos": 6018, "ham_dosya": 14, "ham_bayt": 539815710, "ortalama_dosya_bayt": 38558265, "gun": 14}

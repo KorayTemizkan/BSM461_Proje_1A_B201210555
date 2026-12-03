@@ -466,3 +466,90 @@ Z8 yerel akış pilotu,gec_50_sinir_disi:yeni_benzersiz,20,olay,1,,test girdisi,
 Z8 yerel akış pilotu,gec_50_sinir_disi:beklenen_temiz_toplam,210,olay,1,,hesap,Koray çalışma alanı / Codex,kanit/akis-pilot.csv; kanit/akis-pilot.txt,"Linux Mint 22, Spark 3.5.3 local[2], Delta 3.2.1, Kafka 4.0.0"
 Z8 yerel akış pilotu,gec_50_sinir_disi:temiz_toplam,210,olay,1,,ölçüm,Koray çalışma alanı / Codex,kanit/akis-pilot.csv; kanit/akis-pilot.txt,"Linux Mint 22, Spark 3.5.3 local[2], Delta 3.2.1, Kafka 4.0.0"
 Z8 yerel akış pilotu,gec_50_sinir_disi:pencere_toplam,210,olay,1,,ölçüm,Koray çalışma alanı / Codex,kanit/akis-pilot.csv; kanit/akis-pilot.txt,"Linux Mint 22, Spark 3.5.3 local[2], Delta 3.2.1, Kafka 4.0.0"
+Z8 watermark kart,kart_gonderilen,15000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_kafka,15042,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_tekrar,42,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_gecersiz,9,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_gecerli,14991,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_gec,158,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_temiz,14991,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_kayip,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_pencere,14991,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_kayip_yuzde,0.0,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark kart,kart_temiz_tekrar,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-kart-12031717-sayim.json,"gec_orani=kart, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_gonderilen,15000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_kafka,15036,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_tekrar,36,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_gecersiz,12,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_gecerli,14988,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_gec,4401,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_temiz,14988,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_kayip,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_pencere,14988,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_kayip_yuzde,0.0,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30,gec30_temiz_tekrar,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-12031717-sayim.json,"gec_orani=0.3, watermark=10 minutes, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_gonderilen,15000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_kafka,15034,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_tekrar,34,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_gecersiz,13,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_gecerli,14987,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_gec,4443,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_temiz,11080,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_kayip,3907,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_pencere,11074,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_kayip_yuzde,26.0693,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 watermark gec30-w1,gec30w1_temiz_tekrar,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/watermark/wm-gec30-w1-12031717-sayim.json,"gec_orani=0.3, watermark=1 minute, 300 s × 50 olay/s, 8 bölüm"
+Z8 yeniden başlatma,yb_cokme_kafka,3206,mesaj,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 yeniden başlatma,yb_gecerli,8996,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 yeniden başlatma,yb_temiz_tekil,8996,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 yeniden başlatma,yb_kayip,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 yeniden başlatma,yb_tekrar,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 yeniden başlatma,yb_pencere,8996,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
+Z8 bölüm kapasitesi 1 bölüm,bk1_hiz,1547.8,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,"birikim eritme, maxOffsetsPerTrigger=30000, ilk yığın ısınma sayılmadı"
+Z8 bölüm kapasitesi 8 bölüm,bk8_hiz,2467.4,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p8-12031717-hiz.json,"birikim eritme, maxOffsetsPerTrigger=30000, ilk yığın ısınma sayılmadı"
+Z8 bölüm hesabı,bk_min_bolum,8,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈12000 ÷ 1547.8⌉
+Z8 bölüm hesabı,bk_onerilen_bolum,12,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈1.5 × 12000 ÷ 1547.8⌉
+Z11 tepe yük,tepe_gonderilen,240000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
+Z11 tepe yük,tepe_geride,32,yığın,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
+Z11 tepe yük,tepe_en_uzun_s,16059,ms,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
+Z10 toplu 3M kalite,t_ham,3000000,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,t_tekrar,5769,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,t_gecersiz,6011,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,t_temiz,2988220,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
+Z3 bilerek tekrar (toplu),uretici_tekrar,5769,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/uretici.log,--toplu 3000000 --gun 14
+Z5 toplu iş süresi,t_sure_dk,156,s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/sureler.csv,"spark-submit dahil, uçtan uca"
+Z10 toplu 3M kalite,k_eksik,3063,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,k_null,2955,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,k_bos,0,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,k_kusurlu,6018,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,k_dosya,14,dosya,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z10 toplu 3M kalite,k_kusur_yuzde,0.2006,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,--toplu 3000000 --gun 14
+Z4 ham dosya,k_ort_dosya_mb,38558265,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/veri-kalitesi.csv,gün başına bir JSONL
+Z10 saatlik trafik,zirve_istek,238843,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/saatlik-trafik.csv,Türkiye saati 22
+Z10 saatlik trafik,dip_istek,18319,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/saatlik-trafik.csv,Türkiye saati 5
+Z10 rota 5xx,oran_ilk_oran,6.46,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/rota-5xx.csv,/yardim
+Z10 rota 5xx,oran_min,6.34,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/rota-5xx.csv,ilk 10 rota
+Z2 biçim json,json_mb,556027453,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
+Z2 biçim json,json_ms,69.3,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim snappy,snappy_mb,40625175,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
+Z2 biçim snappy,snappy_ms,64.9,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim snappy,snappy_oran,7.306,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
+Z2 biçim zstd,zstd_mb,33867441,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
+Z2 biçim zstd,zstd_ms,85.3,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim zstd,zstd_json_oran,6.091,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
+Z2 biçim gzip,gzip_mb,34081474,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
+Z2 biçim gzip,gzip_ms,78.0,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim gzip,gzip_oran,6.129,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
+Z4 tarihe bölünmüş Parquet,pq_dosya,120,dosya,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
+Z4 dosya birleştirme sonra,birlesik_dosya,15,dosya,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
+Z4 dosya birleştirme önce,birlesik_once_ms,98.6,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
+Z4 dosya birleştirme sonra,birlesik_sonra_ms,108.5,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
+Z5 karar broadcast-8,b8_ort,1356.3,ms (ortalama),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar broadcast-8,b8_med,1239.4,ms (ortanca),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar broadcast-8,b8_shuffle_mb,92320,bayt (shuffle yazma),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar sortmerge-8,s8_ort,2870.0,ms (ortalama),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar sortmerge-8,s8_med,2666.6,ms (ortanca),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar sortmerge-8,s8_shuffle_mb,32734569,bayt (shuffle yazma),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
+Z5 karar broadcast-200,b200_ort,1721.7,ms (ortalama),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"
+Z5 karar broadcast-200,b200_med,1450.3,ms (ortanca),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"
+Z5 karar broadcast-200,b200_shuffle_mb,167734,bayt (shuffle yazma),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"

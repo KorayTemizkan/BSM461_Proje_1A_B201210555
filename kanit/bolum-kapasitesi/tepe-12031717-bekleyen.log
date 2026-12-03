@@ -1,0 +1,37 @@
+15:05:36 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Kafka'da bekleyen kayıtlar işleniyor.
+15:05:38 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Temiz tablodaki bekleyen kayıtlar pencerelere işleniyor.
+Temiz tekil olay: 239809 | pencere sayımı: 239809
++-------------------+-----+--------+--------------------+-----+
+|pencere_baslangic  |istek|hata_5xx|hata_orani          |uyari|
++-------------------+-----+--------+--------------------+-----+
+|2026-12-03 15:03:40|21757|868     |0.03989520614055247 |false|
+|2026-12-03 15:03:20|35610|1454    |0.04083122718337546 |false|
+|2026-12-03 15:03:00|33359|1348    |0.04040888515842801 |false|
+|2026-12-03 15:02:40|33953|1301    |0.03831767443230348 |false|
+|2026-12-03 15:02:20|33631|1427    |0.042431090363057894|false|
+|2026-12-03 15:02:00|31740|1278    |0.040264650283553874|false|
+|2026-12-03 15:01:40|35657|1408    |0.039487337689654206|false|
+|2026-12-03 15:01:20|11946|480     |0.04018081366147665 |false|
+|2026-12-03 15:01:00|82   |3       |0.036585365853658534|false|
+|2026-12-03 15:00:40|98   |25      |0.25510204081632654 |true |
++-------------------+-----+--------+--------------------+-----+
+only showing top 10 rows
+
++--------------+-----+------------------+
+|rota          |istek|ortalama_ms       |
++--------------+-----+------------------+
+|/giris        |1119 |217.05317247542447|
+|/odeme        |1082 |131.4702402957486 |
+|/urun/{id}    |8385 |62.106487775790086|
+|/api/stok/{id}|1108 |46.81787003610108 |
+|/urunler      |1124 |46.50951957295372 |
+|/api/arama    |1135 |46.10176211453744 |
+|/static/app.js|1128 |45.518705673758866|
+|/sepet        |1063 |45.44543744120414 |
+|/kampanya     |1162 |45.38554216867469 |
+|/             |1041 |45.07483189241114 |
++--------------+-----+------------------+
+only showing top 10 rows
+
