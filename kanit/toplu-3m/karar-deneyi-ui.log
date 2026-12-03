@@ -1,0 +1,403 @@
+16:26:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:42 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:43 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:53 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:54 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:26:57 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+Karar deneyi: 2988220 temiz satır · 5 tur · koşullar: broadcast-8, sortmerge-8, broadcast-200
+
+=== PLAN · broadcast-8 · BroadcastHashJoin ===
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- HashAggregate (17)
+   +- Exchange (16)
+      +- HashAggregate (15)
+         +- Project (14)
+            +- BroadcastHashJoin LeftOuter BuildRight (13)
+               :- Scan parquet  (1)
+               +- BroadcastExchange (12)
+                  +- SortAggregate (11)
+                     +- Sort (10)
+                        +- Exchange (9)
+                           +- SortAggregate (8)
+                              +- Sort (7)
+                                 +- HashAggregate (6)
+                                    +- Exchange (5)
+                                       +- HashAggregate (4)
+                                          +- Filter (3)
+                                             +- Scan csv  (2)
+
+
+(1) Scan parquet 
+Output [3]: [ip#109, yol#111, durum#112]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/karar-deneyi/temiz]
+ReadSchema: struct<ip:string,yol:string,durum:int>
+
+(2) Scan csv 
+Output [3]: [ip#88, ulke#89, kurum_turu#90]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
+PushedFilters: [IsNotNull(ip)]
+ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+
+(3) Filter
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Condition : (atleastnnonnulls(3, ip#88, ulke#89, kurum_turu#90) AND isnotnull(ip#88))
+
+(4) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [3]: [ip#88, ulke#89, kurum_turu#90]
+
+(5) Exchange
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Arguments: hashpartitioning(ip#88, ulke#89, kurum_turu#90, 8), ENSURE_REQUIREMENTS, [plan_id=152]
+
+(6) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [2]: [ip#88, kurum_turu#90]
+
+(7) Sort
+Input [2]: [ip#88, kurum_turu#90]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(8) SortAggregate
+Input [2]: [ip#88, kurum_turu#90]
+Keys [1]: [ip#88]
+Functions [2]: [partial_count(1), partial_min(kurum_turu#90)]
+Aggregate Attributes [2]: [count#155L, min#156]
+Results [3]: [ip#88, count#157L, min#158]
+
+(9) Exchange
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: hashpartitioning(ip#88, 8), ENSURE_REQUIREMENTS, [plan_id=158]
+
+(10) Sort
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [3]: [ip#88, count#157L, min#158]
+Keys [1]: [ip#88]
+Functions [2]: [count(1), min(kurum_turu#90)]
+Aggregate Attributes [2]: [count(1)#101L, min(kurum_turu#90)#103]
+Results [3]: [ip#88, count(1)#101L AS eslesme#102L, min(kurum_turu#90)#103 AS kurum_turu#104]
+
+(12) BroadcastExchange
+Input [3]: [ip#88, eslesme#102L, kurum_turu#104]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=162]
+
+(13) BroadcastHashJoin
+Left keys [1]: [ip#109]
+Right keys [1]: [ip#88]
+Join type: LeftOuter
+Join condition: None
+
+(14) Project
+Output [3]: [regexp_replace(yol#111, ^(/urun|/api/stok)/[0-9]+$, $1/{id}, 1) AS rota#135, CASE WHEN (eslesme#102L = 1) THEN kurum_turu#104 ELSE belirsiz END AS kurum_turu#136, durum#112]
+Input [6]: [ip#109, yol#111, durum#112, ip#88, eslesme#102L, kurum_turu#104]
+
+(15) HashAggregate
+Input [3]: [rota#135, kurum_turu#136, durum#112]
+Keys [2]: [kurum_turu#136, rota#135]
+Functions [2]: [partial_count(1), partial_count(CASE WHEN ((durum#112 >= 500) AND (durum#112 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count#151L, count#152L]
+Results [4]: [kurum_turu#136, rota#135, count#153L, count#154L]
+
+(16) Exchange
+Input [4]: [kurum_turu#136, rota#135, count#153L, count#154L]
+Arguments: hashpartitioning(kurum_turu#136, rota#135, 8), ENSURE_REQUIREMENTS, [plan_id=167]
+
+(17) HashAggregate
+Input [4]: [kurum_turu#136, rota#135, count#153L, count#154L]
+Keys [2]: [kurum_turu#136, rota#135]
+Functions [2]: [count(1), count(CASE WHEN ((durum#112 >= 500) AND (durum#112 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count(1)#143L, count(CASE WHEN ((durum#112 >= 500) AND (durum#112 <= 599)) THEN 1 END)#145L]
+Results [4]: [kurum_turu#136, rota#135, count(1)#143L AS istek#144L, count(CASE WHEN ((durum#112 >= 500) AND (durum#112 <= 599)) THEN 1 END)#145L AS hata_5xx#146L]
+
+(18) AdaptiveSparkPlan
+Output [4]: [kurum_turu#136, rota#135, istek#144L, hata_5xx#146L]
+Arguments: isFinalPlan=false
+
+
+
+=== PLAN · sortmerge-8 · SortMergeJoin ===
+== Physical Plan ==
+AdaptiveSparkPlan (19)
++- HashAggregate (18)
+   +- Exchange (17)
+      +- HashAggregate (16)
+         +- Project (15)
+            +- SortMergeJoin LeftOuter (14)
+               :- Sort (3)
+               :  +- Exchange (2)
+               :     +- Scan parquet  (1)
+               +- SortAggregate (13)
+                  +- Sort (12)
+                     +- Exchange (11)
+                        +- SortAggregate (10)
+                           +- Sort (9)
+                              +- HashAggregate (8)
+                                 +- Exchange (7)
+                                    +- HashAggregate (6)
+                                       +- Filter (5)
+                                          +- Scan csv  (4)
+
+
+(1) Scan parquet 
+Output [3]: [ip#173, yol#175, durum#176]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/karar-deneyi/temiz]
+ReadSchema: struct<ip:string,yol:string,durum:int>
+
+(2) Exchange
+Input [3]: [ip#173, yol#175, durum#176]
+Arguments: hashpartitioning(ip#173, 8), ENSURE_REQUIREMENTS, [plan_id=486]
+
+(3) Sort
+Input [3]: [ip#173, yol#175, durum#176]
+Arguments: [ip#173 ASC NULLS FIRST], false, 0
+
+(4) Scan csv 
+Output [3]: [ip#88, ulke#89, kurum_turu#90]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
+PushedFilters: [IsNotNull(ip)]
+ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+
+(5) Filter
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Condition : (atleastnnonnulls(3, ip#88, ulke#89, kurum_turu#90) AND isnotnull(ip#88))
+
+(6) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [3]: [ip#88, ulke#89, kurum_turu#90]
+
+(7) Exchange
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Arguments: hashpartitioning(ip#88, ulke#89, kurum_turu#90, 8), ENSURE_REQUIREMENTS, [plan_id=475]
+
+(8) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [2]: [ip#88, kurum_turu#90]
+
+(9) Sort
+Input [2]: [ip#88, kurum_turu#90]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(10) SortAggregate
+Input [2]: [ip#88, kurum_turu#90]
+Keys [1]: [ip#88]
+Functions [2]: [partial_count(1), partial_min(kurum_turu#90)]
+Aggregate Attributes [2]: [count#155L, min#156]
+Results [3]: [ip#88, count#157L, min#158]
+
+(11) Exchange
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: hashpartitioning(ip#88, 8), ENSURE_REQUIREMENTS, [plan_id=481]
+
+(12) Sort
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(13) SortAggregate
+Input [3]: [ip#88, count#157L, min#158]
+Keys [1]: [ip#88]
+Functions [2]: [count(1), min(kurum_turu#90)]
+Aggregate Attributes [2]: [count(1)#101L, min(kurum_turu#90)#103]
+Results [3]: [ip#88, count(1)#101L AS eslesme#102L, min(kurum_turu#90)#103 AS kurum_turu#104]
+
+(14) SortMergeJoin
+Left keys [1]: [ip#173]
+Right keys [1]: [ip#88]
+Join type: LeftOuter
+Join condition: None
+
+(15) Project
+Output [3]: [regexp_replace(yol#175, ^(/urun|/api/stok)/[0-9]+$, $1/{id}, 1) AS rota#199, CASE WHEN (eslesme#102L = 1) THEN kurum_turu#104 ELSE belirsiz END AS kurum_turu#200, durum#176]
+Input [6]: [ip#173, yol#175, durum#176, ip#88, eslesme#102L, kurum_turu#104]
+
+(16) HashAggregate
+Input [3]: [rota#199, kurum_turu#200, durum#176]
+Keys [2]: [kurum_turu#200, rota#199]
+Functions [2]: [partial_count(1), partial_count(CASE WHEN ((durum#176 >= 500) AND (durum#176 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count#215L, count#216L]
+Results [4]: [kurum_turu#200, rota#199, count#217L, count#218L]
+
+(17) Exchange
+Input [4]: [kurum_turu#200, rota#199, count#217L, count#218L]
+Arguments: hashpartitioning(kurum_turu#200, rota#199, 8), ENSURE_REQUIREMENTS, [plan_id=492]
+
+(18) HashAggregate
+Input [4]: [kurum_turu#200, rota#199, count#217L, count#218L]
+Keys [2]: [kurum_turu#200, rota#199]
+Functions [2]: [count(1), count(CASE WHEN ((durum#176 >= 500) AND (durum#176 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count(1)#207L, count(CASE WHEN ((durum#176 >= 500) AND (durum#176 <= 599)) THEN 1 END)#209L]
+Results [4]: [kurum_turu#200, rota#199, count(1)#207L AS istek#208L, count(CASE WHEN ((durum#176 >= 500) AND (durum#176 <= 599)) THEN 1 END)#209L AS hata_5xx#210L]
+
+(19) AdaptiveSparkPlan
+Output [4]: [kurum_turu#200, rota#199, istek#208L, hata_5xx#210L]
+Arguments: isFinalPlan=false
+
+
+16:27:37 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+
+=== PLAN · broadcast-200 · BroadcastHashJoin ===
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- HashAggregate (17)
+   +- Exchange (16)
+      +- HashAggregate (15)
+         +- Project (14)
+            +- BroadcastHashJoin LeftOuter BuildRight (13)
+               :- Scan parquet  (1)
+               +- BroadcastExchange (12)
+                  +- SortAggregate (11)
+                     +- Sort (10)
+                        +- Exchange (9)
+                           +- SortAggregate (8)
+                              +- Sort (7)
+                                 +- HashAggregate (6)
+                                    +- Exchange (5)
+                                       +- HashAggregate (4)
+                                          +- Filter (3)
+                                             +- Scan csv  (2)
+
+
+(1) Scan parquet 
+Output [3]: [ip#232, yol#234, durum#235]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/karar-deneyi/temiz]
+ReadSchema: struct<ip:string,yol:string,durum:int>
+
+(2) Scan csv 
+Output [3]: [ip#88, ulke#89, kurum_turu#90]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
+PushedFilters: [IsNotNull(ip)]
+ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+
+(3) Filter
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Condition : (atleastnnonnulls(3, ip#88, ulke#89, kurum_turu#90) AND isnotnull(ip#88))
+
+(4) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [3]: [ip#88, ulke#89, kurum_turu#90]
+
+(5) Exchange
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Arguments: hashpartitioning(ip#88, ulke#89, kurum_turu#90, 200), ENSURE_REQUIREMENTS, [plan_id=798]
+
+(6) HashAggregate
+Input [3]: [ip#88, ulke#89, kurum_turu#90]
+Keys [3]: [ip#88, ulke#89, kurum_turu#90]
+Functions: []
+Aggregate Attributes: []
+Results [2]: [ip#88, kurum_turu#90]
+
+(7) Sort
+Input [2]: [ip#88, kurum_turu#90]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(8) SortAggregate
+Input [2]: [ip#88, kurum_turu#90]
+Keys [1]: [ip#88]
+Functions [2]: [partial_count(1), partial_min(kurum_turu#90)]
+Aggregate Attributes [2]: [count#155L, min#156]
+Results [3]: [ip#88, count#157L, min#158]
+
+(9) Exchange
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: hashpartitioning(ip#88, 200), ENSURE_REQUIREMENTS, [plan_id=804]
+
+(10) Sort
+Input [3]: [ip#88, count#157L, min#158]
+Arguments: [ip#88 ASC NULLS FIRST], false, 0
+
+(11) SortAggregate
+Input [3]: [ip#88, count#157L, min#158]
+Keys [1]: [ip#88]
+Functions [2]: [count(1), min(kurum_turu#90)]
+Aggregate Attributes [2]: [count(1)#101L, min(kurum_turu#90)#103]
+Results [3]: [ip#88, count(1)#101L AS eslesme#102L, min(kurum_turu#90)#103 AS kurum_turu#104]
+
+(12) BroadcastExchange
+Input [3]: [ip#88, eslesme#102L, kurum_turu#104]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=808]
+
+(13) BroadcastHashJoin
+Left keys [1]: [ip#232]
+Right keys [1]: [ip#88]
+Join type: LeftOuter
+Join condition: None
+
+(14) Project
+Output [3]: [regexp_replace(yol#234, ^(/urun|/api/stok)/[0-9]+$, $1/{id}, 1) AS rota#258, CASE WHEN (eslesme#102L = 1) THEN kurum_turu#104 ELSE belirsiz END AS kurum_turu#259, durum#235]
+Input [6]: [ip#232, yol#234, durum#235, ip#88, eslesme#102L, kurum_turu#104]
+
+(15) HashAggregate
+Input [3]: [rota#258, kurum_turu#259, durum#235]
+Keys [2]: [kurum_turu#259, rota#258]
+Functions [2]: [partial_count(1), partial_count(CASE WHEN ((durum#235 >= 500) AND (durum#235 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count#274L, count#275L]
+Results [4]: [kurum_turu#259, rota#258, count#276L, count#277L]
+
+(16) Exchange
+Input [4]: [kurum_turu#259, rota#258, count#276L, count#277L]
+Arguments: hashpartitioning(kurum_turu#259, rota#258, 200), ENSURE_REQUIREMENTS, [plan_id=813]
+
+(17) HashAggregate
+Input [4]: [kurum_turu#259, rota#258, count#276L, count#277L]
+Keys [2]: [kurum_turu#259, rota#258]
+Functions [2]: [count(1), count(CASE WHEN ((durum#235 >= 500) AND (durum#235 <= 599)) THEN 1 END)]
+Aggregate Attributes [2]: [count(1)#266L, count(CASE WHEN ((durum#235 >= 500) AND (durum#235 <= 599)) THEN 1 END)#268L]
+Results [4]: [kurum_turu#259, rota#258, count(1)#266L AS istek#267L, count(CASE WHEN ((durum#235 >= 500) AND (durum#235 <= 599)) THEN 1 END)#268L AS hata_5xx#269L]
+
+(18) AdaptiveSparkPlan
+Output [4]: [kurum_turu#259, rota#258, istek#267L, hata_5xx#269L]
+Arguments: isFinalPlan=false
+
+
+16:28:00 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:28:08 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:28:17 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:28:25 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+16:28:29 WARN RowBasedKeyValueBatch: Calling spill() on RowBasedKeyValueBatch. Will not spill but return 0.
+
+koşul | join | shuffle bölüm | süreler (ms) | ortalama | ortanca | shuffle yazma (bayt)
+broadcast-8 | BroadcastHashJoin | 8 | 2573.7 / 1001.3 / 1317.0 / 1395.6 / 1534.5 | 1564.4 | 1395.6 | 92320
+sortmerge-8 | SortMergeJoin | 8 | 5476.2 / 3286.1 / 6084.2 / 2736.6 / 3598.2 | 4236.3 | 3598.2 | 32734569
+broadcast-200 | BroadcastHashJoin | 200 | 2089.0 / 1469.5 / 1189.5 / 1359.6 / 7890.4 | 2799.6 | 1469.5 | 167734
+SONUC_JSON {"temiz_satir": 2988220, "tur": 5, "kosullar": {"broadcast-8": {"broadcast": true, "shuffle_bolum": 8, "sureler_ms": [2573.7, 1001.3, 1317.0, 1395.6, 1534.5], "strateji": "BroadcastHashJoin", "shuffle_yazma_bayt": 92320, "ortalama_ms": 1564.4, "ortanca_ms": 1395.6}, "sortmerge-8": {"broadcast": false, "shuffle_bolum": 8, "sureler_ms": [5476.2, 3286.1, 6084.2, 2736.6, 3598.2], "strateji": "SortMergeJoin", "shuffle_yazma_bayt": 32734569, "ortalama_ms": 4236.3, "ortanca_ms": 3598.2}, "broadcast-200": {"broadcast": true, "shuffle_bolum": 200, "sureler_ms": [2089.0, 1469.5, 1189.5, 1359.6, 7890.4], "strateji": "BroadcastHashJoin", "shuffle_yazma_bayt": 167734, "ortalama_ms": 2799.6, "ortanca_ms": 1469.5}}}
+
+Spark UI açık: http://localhost:4040 · 300 saniye. Stages sekmesinin ve en uzun aşamanın 'Summary Metrics' tablosunun ekran görüntüsünü alın.

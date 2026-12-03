@@ -1,0 +1,45 @@
+14:52:59 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Kafka'da bekleyen kayıtlar işleniyor.
+14:53:01 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Temiz tablodaki bekleyen kayıtlar pencerelere işleniyor.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:53:03 WARN HDFSBackedStateStoreProvider: The state for version 17 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+Temiz tekil olay: 8996 | pencere sayımı: 8996
++-------------------+-----+--------+--------------------+-----+
+|pencere_baslangic  |istek|hata_5xx|hata_orani          |uyari|
++-------------------+-----+--------+--------------------+-----+
+|2026-12-03 14:51:40|640  |25      |0.0390625           |false|
+|2026-12-03 14:51:20|990  |32      |0.03232323232323232 |false|
+|2026-12-03 14:51:00|940  |47      |0.05                |false|
+|2026-12-03 14:50:40|940  |209     |0.22234042553191488 |true |
+|2026-12-03 14:50:20|938  |219     |0.23347547974413646 |true |
+|2026-12-03 14:50:00|945  |221     |0.23386243386243386 |true |
+|2026-12-03 14:49:40|987  |30      |0.030395136778115502|false|
+|2026-12-03 14:49:20|939  |34      |0.0362087326943557  |false|
+|2026-12-03 14:49:00|943  |40      |0.042417815482502653|false|
+|2026-12-03 14:48:40|639  |25      |0.03912363067292645 |false|
++-------------------+-----+--------+--------------------+-----+
+only showing top 10 rows
+
++--------------+-----+------------------+
+|rota          |istek|ortalama_ms       |
++--------------+-----+------------------+
+|/giris        |33   |196.47878787878787|
+|/odeme        |32   |151.38437499999998|
+|/urun/{id}    |236  |70.20169491525424 |
+|/hesabim      |38   |56.776315789473685|
+|/kampanya     |31   |54.41612903225807 |
+|/api/arama    |29   |50.0551724137931  |
+|/static/app.js|49   |49.06122448979592 |
+|/api/stok/{id}|36   |45.4361111111111  |
+|/sepet        |32   |42.915625         |
+|/yardim       |37   |42.47837837837837 |
++--------------+-----+------------------+
+only showing top 10 rows
+
