@@ -140,8 +140,7 @@
 
 ## Eksik ekran görüntüleri
 
-- kanit/spark-ui-asamalar.png
-- kanit/spark-ui-gorev-dagilimi.png
+- yok
 
 ## Elle doldurulacak alanlar
 
