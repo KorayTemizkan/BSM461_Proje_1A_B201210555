@@ -4,7 +4,7 @@
 
 ![Akış ve toplu hatların ortak omurgası](mimari.svg)
 
-Koray Temizkan · Yüksel Çoban · Ali Elhuseyin
+Koray Temizkan · Yüksel Çoban · Ali Elhüseyin
 
 **0–2. dakika · Anlatan: Koray Temizkan** — her kutuda ne var
 
@@ -12,7 +12,7 @@ Koray Temizkan · Yüksel Çoban · Ali Elhuseyin
 
 # İki karar, ölçümleriyle
 
-**2–5. dakika · Anlatan: Koray Temizkan (bölümleme), Ali Elhuseyin (watermark)**
+**2–5. dakika · Anlatan: Koray Temizkan (bölümleme), Ali Elhüseyin (watermark)**
 
 | Karar | Ölçüm |
 |---|---|
@@ -53,7 +53,7 @@ Delta’nın commit günlüğü yarım yazımı görünmez kılar. Checkpoint ve
 
 # 14 günde trafik ve hatalar
 
-**9–10. dakika · 3 milyon olay · Anlatan: Ali Elhuseyin**
+**9–10. dakika · 3 milyon olay · Anlatan: Ali Elhüseyin**
 
 ![HTTP 5xx adedine göre rotalar](../kanit/toplu-3m/rota-5xx.png)
 

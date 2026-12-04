@@ -5,7 +5,7 @@
 **Şube 1A · Grup B201210555**
 
 **Üyeler**  
-Koray Temizkan (B231210010) · Yüksel Çoban (B231210084) · Ali Elhuseyin (B201210555)
+Koray Temizkan (B231210010) · Yüksel Çoban (B231210084) · Ali Elhüseyin (B201210555)
 
 **Şablon**  
 Şablon 1 · Web sunucu log analizi ve pano
@@ -386,7 +386,7 @@ Verideki dört kusurun her biri verimizde görüldü. **Çarpık anahtar:** en s
 
 1. **Koray Temizkan** — Kafka bölümleme karşılaştırması, Spark akış hattı, Delta ve Elasticsearch yazımı, akış pencereleri ve ilgili deneyler. Yerel bütünleştirme çalışmasını yürüttü. Bu çalışmadaki otomasyon ve belge taslakları Codex desteğiyle hazırlandı.
 2. **Yüksel Çoban** — Toplu Spark hattı, IP boyutuyla birleştirme ve iki toplu sorgu. Dosya biçimi, Spark performansı, Delta zaman yolculuğu, kasıtlı hata ve canlı kesinti deneyleri ile bunların kanıtları ve rapor bölümleri. 4 Aralık’ta kendi pilotundaki, okuma aşamasını atlayan hatayla ölçülmüş süreleri ölçüm tablosunda geçersiz olarak işaretledi. Teslimden önce rapordaki sayıları ölçüm tablosuyla karşılaştırdı (Adım 16.5) ve eksik 43 satırı kaynaklarıyla tabloya ekledi.
-3. **Ali Elhuseyin** — İlk iş bölümünde kendisine ayrılan Z1, Z10 ve bütünleştirme görevlerini Koray Codex desteğiyle yaptı. Son iki haftada Claude ile hazırlanan deney betiklerini (Bölüm 12) kendi bilgisayarında çalıştırdı: watermark, yeniden başlatma, bölüm kapasitesi ve tepe yük deneyleri ile 3 milyon satırlık toplu ölçümler. Ortam ve Spark UI ekran görüntülerini aldı, README ile sıfırdan çalıştırma testini yaptı, sonuçları ölçüm tablosuna ve rapora aktardı. Kurulum sırasında `analiz/grafikler.py`’de matplotlib 3.9 ile numpy 2 arasındaki uyumsuzluktan çıkan hatayı bulup düzeltti. 4 Aralık’ta Claude’un hazırladığı ölçüm düzeltmelerini depoya işledi, biçim ve dosya birleştirme ölçümlerini düzeltilmiş betiklerle yeniden aldı. Commit’leri: `21f5434`, `70801e9`, `8516a75`, `991dc63`, `7d59641`, `555ec62`.
+3. **Ali Elhüseyin** — İlk iş bölümünde kendisine ayrılan Z1, Z10 ve bütünleştirme görevlerini Koray Codex desteğiyle yaptı. Son iki haftada Claude ile hazırlanan deney betiklerini (Bölüm 12) kendi bilgisayarında çalıştırdı: watermark, yeniden başlatma, bölüm kapasitesi ve tepe yük deneyleri ile 3 milyon satırlık toplu ölçümler. Ortam ve Spark UI ekran görüntülerini aldı, README ile sıfırdan çalıştırma testini yaptı, sonuçları ölçüm tablosuna ve rapora aktardı. Kurulum sırasında `analiz/grafikler.py`’de matplotlib 3.9 ile numpy 2 arasındaki uyumsuzluktan çıkan hatayı bulup düzeltti. 4 Aralık’ta Claude’un hazırladığı ölçüm düzeltmelerini depoya işledi, biçim ve dosya birleştirme ölçümlerini düzeltilmiş betiklerle yeniden aldı. Commit’leri: `21f5434`, `70801e9`, `8516a75`, `991dc63`, `7d59641`, `555ec62`.
 
 **Grup onayı ve imzalar**
 
@@ -394,4 +394,4 @@ Koray Temizkan  __________________________________
 
 Yüksel Çoban  ____________________________________
 
-Ali Elhuseyin  _________________________________
+Ali Elhüseyin  _________________________________
