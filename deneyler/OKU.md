@@ -76,23 +76,45 @@ git push
 
 ## Ölçüm düzeltmesi (4 Aralık)
 
-İlk koşudaki biçim ve dosya birleştirme süreleri geçersizdi: betikler aynı DataFrame'i tekrar çalıştırdığı için Spark ilk koşunun shuffle çıktısını yeniden kullanıp **dosya okuma aşamasını atlıyordu** (556 MB JSON ile 34 MB Parquet aynı ~70 ms'de "bitiyordu"). Betikler düzeltildi; her ölçümde dosya yeniden okunuyor. Kit hâlâ açıkken:
+İlk koşudaki biçim ve dosya birleştirme süreleri geçersizdi: betikler aynı DataFrame'i tekrar çalıştırdığı için Spark ilk koşunun shuffle çıktısını yeniden kullanıp **dosya okuma aşamasını atlıyordu** (556 MB JSON ile 34 MB Parquet aynı ~70 ms'de "bitiyordu"). Betikler düzeltildi, ölçüm yeniden alındı (`555ec62`); ilk çıktılar `kanit/toplu-3m/*-ilk.txt` olarak duruyor. Yüksel'in 10.000 satırlık pilotundaki 34 süre satırı aynı hatayla ölçüldüğü için `kanit/olcumler.csv`'de `geçersiz` işaretli. Bölüm kapasitesi hesabındaki hata (kısmi son yığının hıza katılması) mevcut kanıttan düzeltildi.
+
+Yeniden ölçümde Parquet kodekleri arasındaki süre farkı koşudan koşuya oynamanın içinde kaldı (örneğin Snappy 0,5–2,4 s). Rapor bu yüzden kodekler arasında hız iddiası kurmaz; arşiv kodeği boyuta göre seçilir. Yeniden ölçüm gerekirse:
 
 ```bash
 sudo bash deneyler/06_bicim_yeniden.sh 2>&1 | tee bicim-yeniden.log
 ```
 
-S3'teki toplu tablolar silindiyse betik söyler; o zaman önce `sudo bash deneyler/04_toplu_3m.sh`. Bölüm kapasitesi hesabındaki hata (kısmi son yığının hıza katılması) mevcut kanıttan düzeltildi, o deneyi yeniden çalıştırmak gerekmiyor.
+## Sayı kontrolü (Adım 16.5, yeniden ölçümden sonra)
+
+Yönerge: "Bütün sayıları `kanit/olcumler.csv` ile karşılaştırın: raporda olup ölçümde olmayan sayı kalmasın." Rapordaki her sayıyı tabloda arayan betik:
+
+```bash
+python deneyler/sayi_kontrol.py > sayi-kontrolu.txt
+# bilgisayarda Python yoksa: docker compose exec -T araclar python deneyler/sayi_kontrol.py > sayi-kontrolu.txt
+```
+
+Çıktının ilk bölümü tabloda bulunamayan sayılar, ikinci bölümü gözle bakılacak küçük tam sayılardır. Her biri için karar ver:
+
+| Sayı ne? | Ne yapılır |
+|---|---|
+| Ölçüm, tabloda yok | `olcumler.csv`'ye kaynak dosyasıyla bir satır ekle (`tur`: `ölçüm`) |
+| Hesap (ör. 214 bin = 3 milyon ÷ 14) | Girdileri tabloda mı bak; hesabı da satır olarak ekle (`tur`: `hesap`) |
+| Yapılandırma, tanım (8 bölüm, 5 s tetik, 500–599) | Bir şey gerekmez |
+| Kaynağı yok | Raporu düzelt ya da sayıyı çıkar; grupla konuş |
+
+`olcumler.csv`'yi Excel'de açma (Türkçe Excel ayırıcıyı ve karakterleri bozar); VS Code gibi bir metin düzenleyici kullan. Virgül içeren alanı çift tırnağa al. `sayi-kontrolu.txt` çalışma dosyasıdır, commit'lenmez.
 
 ## Teslim günü (11 Aralık 23.59'dan önce)
 
-1. PR'ı `main`'e birleştirin; herkes son hâli okusun, katkı beyanını onaylasın.
-2. `git tag teslim && git push origin teslim` → `git rev-parse teslim` çıktısını kapaktaki `⟪teslim commit kimliği⟫` yerine yaz.
-3. `python belgeler/pdf_uret.py` → doldurulmamış alan ya da eksik görsel varsa durur ve listeler.
-4. SABIS'e **iki dosya**: `belgeler/BSM461_Proje_1A_B201210555.pdf` (katkı beyanı son sayfada) ve `belgeler/BSM461_Proje_1A_B201210555_sunum.pdf`. Grubun yalnız bir üyesi yükler.
+1. Herkes son hâli okusun. Katkı beyanını her üye kendi GitHub hesabından onaylasın: rapordaki kendi imza satırındaki çizgiyi `Onaylıyorum, <tarih>` yapıp commit'lesin. Böylece onay depoda kişinin adıyla görünür.
+2. PR'ı `main`'e birleştirin.
+3. `git tag teslim && git push origin teslim` → `git rev-parse teslim` çıktısını kapaktaki `⟪teslim commit kimliği⟫` yerine yaz.
+4. `python belgeler/pdf_uret.py` → doldurulmamış alan ya da eksik görsel varsa durur ve listeler.
+5. SABIS'e **iki dosya**: `belgeler/BSM461_Proje_1A_B201210555.pdf` (katkı beyanı son sayfada) ve `belgeler/BSM461_Proje_1A_B201210555_sunum.pdf`. Grubun yalnız bir üyesi yükler.
 
 ## Sunumda sorulabilecekler
 
+- **İlk biçim ölçümü neden geçersizdi?** Aynı DataFrame'e ikinci kez `collect()` denince Spark ilk koşunun shuffle dosyalarını yeniden kullanır ve okuma aşamasını atlar (Spark UI'da o aşama "skipped" görünür). Ölçülen yalnız son toplama aşamasıydı; 556 MB JSON ile 34 MB Parquet'in aynı ~70 ms'de bitmesi bunu ele verdi. Düzeltmede her koşuda dosya yeniden okunur ve sorgu baştan kurulur. Dosya boyutları bu hatadan etkilenmedi.
 - **Watermark neden 10 dakika?** Kart: olayların %1'i en fazla 10 dakika geç gelir, kayıp sınırı %1. 10 dakika bu olayların hepsini içeride tutmayı hedefler; ne kadar tuttuğunu rapordaki watermark tablosundan (Tablo 7) söyle. 1 dakikalık koşu kısa watermark'ın bedelini gösterir: sonucu erken kesinleştirir ama geç olayları atar. 30 saniyelik uyarıyı `update` kipi korur: uyarı pencere kesinleşmeden ilk yığında çıkar.
 - **Kafka'daki mesaj neden "gönderilen"den fazla?** Üretici bazı olayları bilerek iki kez gönderir, "gönderilen"e katmaz. Spark ham JSON'un SHA-256'sını `olay_id` yapıp watermark içinde tekilleştirir; temiz tabloda iki kez yazılan olay sayısı `deney-ozeti.md`'de.
 - **Çökmeden sonra ne oldu, neden?** Sayılar yeniden başlatma deneyinde. Mekanizma: checkpoint Kafka'da nereye kadar okunduğunu tutar (tek başına en az bir kez); Delta her yığını `txnAppId`/`txnVersion` ile yazar, aynı yığın yeniden yürüse de ikinci commit atlanır. İkisi birlikte tam bir kez.

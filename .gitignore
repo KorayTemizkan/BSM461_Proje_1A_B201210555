@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .DS_Store
 spark-warehouse/
+# Kök dizindeki çalışma günlükleri; kanıtlar kanit/ altına yazılır
+/deney-calistirma.log
+/bicim-yeniden.log
+/sayi-kontrolu.txt

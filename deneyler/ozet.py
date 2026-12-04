@@ -404,12 +404,13 @@ def toplu(t):
         m = re.search(r"Biçim deneyi: (\d+) temiz satır", metin)
         if m:
             t.ekle("bicim_satir", sayi(int(m[1])))
-        sonuc = {}
+        sonuc, aralik = {}, {}
         for ad, anahtar in (("JSON", "json"), ("Parquet/Snappy", "snappy"), ("Parquet/Zstandard", "zstd"),
                             ("Parquet/Gzip", "gzip")):
-            m = re.search(rf"^{re.escape(ad)} \| (\d+) \| (\d+) \| [^|]+\| ([0-9.]+)\s*$", metin, re.M)
+            m = re.search(rf"^{re.escape(ad)} \| (\d+) \| (\d+) \| ([^|]+)\| ([0-9.]+)\s*$", metin, re.M)
             if m:
-                sonuc[anahtar] = (int(m[2]), float(m[3]))
+                sonuc[anahtar] = (int(m[2]), float(m[4]))
+                aralik[anahtar] = [float(x) for x in m[3].split("/")]
         if len(sonuc) == 4:
             json_bayt = sonuc["json"][0]
             for anahtar, (bayt, ms) in sonuc.items():
@@ -422,28 +423,41 @@ def toplu(t):
                     t.ekle(alan, ondalik(100 * bayt / json_bayt, 1), round(100 * bayt / json_bayt, 3),
                            f"Z2 biçim {anahtar}", "% (JSON’a göre)", "kanit/toplu-3m/bicim-olcumu.txt", "")
             adlar = {"json": "JSON", "snappy": "Parquet Snappy", "zstd": "Parquet Zstandard", "gzip": "Parquet Gzip"}
-            kucuk = min(sonuc, key=lambda k: sonuc[k][0])
-            hizli = min(sonuc, key=lambda k: sonuc[k][1])
-            parquet = {k: v for k, v in sonuc.items() if k != "json"}
-            en_kucuk = min(v[0] for v in parquet.values())
-            adaylar = {k: v for k, v in parquet.items() if v[0] <= en_kucuk * 1.02}
-            arsiv = min(adaylar, key=lambda k: adaylar[k][1])
+            ad0 = {"snappy": "Snappy", "zstd": "Zstandard", "gzip": "Gzip"}
             belirtme = {"snappy": "Snappy’yi", "zstd": "Zstandard’ı", "gzip": "Gzip’i"}
-            adlar0 = {"snappy": "Snappy", "zstd": "Zstandard", "gzip": "Gzip"}
-            if len(adaylar) > 1:
-                liste = ", ".join(f"{adlar0[k]} {ondalik(v[0] / 1e6, 1)} MB / {ondalik(v[1], 1)} ms"
-                                  for k, v in sorted(adaylar.items(), key=lambda kv: kv[1][0]))
-                karar = (f"Arşiv için {belirtme[arsiv]} seçiyoruz: en küçük dosyalar arasındaki fark %2’nin altında "
-                         f"kaldı ({liste}), aralarından okuması en hızlı olanı aldık.")
+            parquet = {k: v for k, v in sonuc.items() if k != "json"}
+            kucuk = min(sonuc, key=lambda k: sonuc[k][0])
+            hizli = min(parquet, key=lambda k: parquet[k][1])
+            yavas = max(parquet, key=lambda k: parquet[k][1])
+            # En hızlı kodeğin en yavaş koşusu, ötekilerin en hızlı koşusundan uzunsa aralıklar örtüşür:
+            # bu tekrar sayısıyla kodekler arasında hız farkı söylenemez.
+            ayrik = all(max(aralik[hizli]) < min(aralik[k]) for k in parquet if k != hizli)
+            pq_min = min(min(aralik[k]) for k in parquet)
+            pq_max = max(max(aralik[k]) for k in parquet)
+            js = aralik["json"]
+            yorum = (f"En küçük dosya: {adlar[kucuk]} (JSON boyutunun %{ondalik(100 * sonuc[kucuk][0] / json_bayt, 1)} kadarı). "
+                     f"Sorgu JSON’da {ondalik(min(js) / 1000, 1)}–{ondalik(max(js) / 1000, 1)} s, Parquet kodeklerinde "
+                     f"{ondalik(pq_min / 1000, 1)}–{ondalik(pq_max / 1000, 1)} s sürdü; JSON’un ortanca süresi "
+                     f"({ondalik(sonuc['json'][1], 1)} ms) Parquet ortancalarının {kat(sonuc['json'][1], parquet[yavas][1])}–"
+                     f"{kat(sonuc['json'][1], parquet[hizli][1])} katı.")
+            if ayrik:
+                yorum += f" Parquet kodekleri içinde en hızlı okunan {ad0[hizli]} oldu ({ondalik(parquet[hizli][1], 1)} ms)."
             else:
-                karar = (f"Arşiv için {belirtme[arsiv]} seçiyoruz: üç kodek içinde en küçük dosyayı o verdi (JSON "
-                         f"boyutunun %{ondalik(100 * parquet[arsiv][0] / json_bayt, 1)} kadarı) ve 30 günlük "
-                         "saklamada alan kazancı okuma süresindeki farktan daha önemlidir.")
+                liste = ", ".join(f"{ad0[k]} {sayi(round(min(aralik[k])))}–{sayi(round(max(aralik[k])))} ms" for k in parquet)
+                yorum += (f" Kodekler arasındaki fark ise koşudan koşuya oynamanın içinde kaldı ({liste}); üç tekrarla "
+                          "kodeklerin okuma hızını ayırt edemiyoruz.")
+            en_kucuk_pq = min(parquet, key=lambda k: parquet[k][0])
+            ikinci = sorted(parquet, key=lambda k: parquet[k][0])[1]
+            fark = 100 * (parquet[ikinci][0] / parquet[en_kucuk_pq][0] - 1)
+            if ayrik and hizli != en_kucuk_pq and fark < 2:
+                karar = (f"Arşiv için {belirtme[hizli]} seçiyoruz: boyutu en küçük dosyadan yalnız %{ondalik(fark, 1)} "
+                         "büyük ve okuma süresi bütün koşularda ötekilerden kısaydı.")
+            else:
+                karar = (f"Arşiv için {belirtme[en_kucuk_pq]} seçiyoruz: üç kodek içinde en küçük dosyayı o verdi "
+                         f"(sonraki {ad0[ikinci]}, %{ondalik(fark, 1)} büyük)"
+                         + ("." if ayrik else "; okuma süreleri bu ölçümde ayırt edilemediği için karar boyuta dayanıyor."))
             t.ekle("bicim_karar", karar)
-            t.ekle("bicim_yorum",
-                   f"En küçük dosya: {adlar[kucuk]} (JSON boyutunun %{ondalik(100 * sonuc[kucuk][0] / json_bayt, 1)} kadarı). "
-                   f"En hızlı sorgu: {adlar[hizli]} ({ondalik(sonuc[hizli][1], 1)} ms); aynı sorgu JSON’da "
-                   f"{ondalik(sonuc['json'][1], 1)} ms sürdü, {kat(sonuc['json'][1], sonuc[hizli][1])} kat daha uzun.")
+            t.ekle("bicim_yorum", yorum)
         else:
             t.eksik.append("Biçim ölçümü satırları")
         m = re.search(r"Tarihe bölünmüş Parquet: (\d+) dosya \| (\d+) bayt", metin)
@@ -459,9 +473,9 @@ def toplu(t):
         metin = birlestirme.read_text(encoding="utf-8", errors="replace")
         satirlar = {}
         for ad in ("önce", "sonra"):
-            m = re.search(rf"^{ad} \| (\d+) dosya \| (\d+) bayt \| ([0-9.]+) bayt/dosya .*ortanca: ([0-9.]+) ms", metin, re.M)
+            m = re.search(rf"^{ad} \| (\d+) dosya \| (\d+) bayt \| ([0-9.]+) bayt/dosya \| süreler: ([^|]+) ms \| ortanca: ([0-9.]+) ms", metin, re.M)
             if m:
-                satirlar[ad] = (int(m[1]), int(m[2]), float(m[3]), float(m[4]))
+                satirlar[ad] = (int(m[1]), int(m[2]), float(m[3]), float(m[5]), [float(x) for x in m[4].split("/")])
         if len(satirlar) == 2:
             once, sonra = satirlar["önce"], satirlar["sonra"]
             t.ekle("birlesik_dosya", sayi(sonra[0]), sonra[0], "Z4 dosya birleştirme sonra", "dosya",
@@ -473,6 +487,10 @@ def toplu(t):
                    "ms (ortanca, 5 tur)", "kanit/toplu-3m/dosya-birlestirme.txt", "")
             fark = (sonra[3] - once[3]) / once[3] if once[3] else 0
             t.ekle("birlesik_yon", "indi" if fark < -0.05 else "çıktı" if fark > 0.05 else "çıktı; fark %5’in altında kaldı")
+            ayri = max(sonra[4]) < min(once[4]) or max(once[4]) < min(sonra[4])
+            t.ekle("birlesik_aralik", f"koşular önce {ondalik(min(once[4]) / 1000, 1)}–{ondalik(max(once[4]) / 1000, 1)} s, "
+                   f"sonra {ondalik(min(sonra[4]) / 1000, 1)}–{ondalik(max(sonra[4]) / 1000, 1)} s; "
+                   + ("iki düzenin aralıkları örtüşmedi" if ayri else "aralıklar örtüştü, fark gürültünün içinde"))
             kat_dosya = kat(once[0], sonra[0])
             if fark < -0.05:
                 bk = ("Birleştirme hem nesne sayısını hem sorgu süresini azalttı; üretimde gün kapanınca o günün "

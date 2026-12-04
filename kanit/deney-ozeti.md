@@ -15,9 +15,10 @@
 | `b8_ort` | 1.356,3 |
 | `b8_shuffle_mb` | 0,09 |
 | `b8_strateji` | `BroadcastHashJoin` |
-| `bicim_karar` | Arşiv için Gzip’i seçiyoruz: en küçük dosyalar arasındaki fark %2’nin altında kaldı (Zstandard 33,9 MB / 1.067,8 ms, Gzip 34,1 MB / 608,1 ms), aralarından okuması en hızlı olanı aldık. |
+| `bicim_karar` | Arşiv için Zstandard’ı seçiyoruz: üç kodek içinde en küçük dosyayı o verdi (sonraki Gzip, %0,6 büyük); okuma süreleri bu ölçümde ayırt edilemediği için karar boyuta dayanıyor. |
 | `bicim_satir` | 2.988.220 |
-| `bicim_yorum` | En küçük dosya: Parquet Zstandard (JSON boyutunun %6,1 kadarı). En hızlı sorgu: Parquet Gzip (608,1 ms); aynı sorgu JSON’da 7.148,0 ms sürdü, 11,8 kat daha uzun. |
+| `bicim_yorum` | En küçük dosya: Parquet Zstandard (JSON boyutunun %6,1 kadarı). Sorgu JSON’da 4,5–8,1 s, Parquet kodeklerinde 0,5–2,4 s sürdü; JSON’un ortanca süresi (7.148,0 ms) Parquet ortancalarının 6,7–11,8 katı. Kodekler arasındaki fark ise koşudan koşuya oynamanın içinde kaldı (Snappy 496–2.382 ms, Zstandard 948–2.160 ms, Gzip 511–621 ms); üç tekrarla kodeklerin okuma hızını ayırt edemiyoruz. |
+| `birlesik_aralik` | koşular önce 4,6–22,6 s, sonra 1,6–3,4 s; iki düzenin aralıkları örtüşmedi |
 | `birlesik_dosya` | 15 |
 | `birlesik_karar` | Birleştirme hem nesne sayısını hem sorgu süresini azalttı; üretimde gün kapanınca o günün dosyalarını birleştiren bir adım (Delta’da `OPTIMIZE`) çalıştırırız. Kitteki toplu iş bu adımı içermez. |
 | `birlesik_once_ms` | 8.032,0 |
@@ -151,7 +152,6 @@
 - ⟪Koray öğrenci no⟫
 - ⟪Yüksel öğrenci no⟫
 - ⟪teslim commit kimliği⟫
-- ⟪yeniden ölçüm commit kimliği⟫
 
 ## Değeri hesaplanamayan alanlar
 
