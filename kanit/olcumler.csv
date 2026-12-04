@@ -554,3 +554,46 @@ Z5 karar sortmerge-8,s8_shuffle_mb,32734569,bayt (shuffle yazma),1,,ölçüm (de
 Z5 karar broadcast-200,b200_ort,1721.7,ms (ortalama),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"
 Z5 karar broadcast-200,b200_med,1450.3,ms (ortanca),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"
 Z5 karar broadcast-200,b200_shuffle_mb,167734,bayt (shuffle yazma),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=200"
+Z2 biçim json (3M),sure_1,8149.8,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim json (3M),sure_2,7148.0,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim json (3M),sure_3,4496.6,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim snappy (3M),sure_1,836.1,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim snappy (3M),sure_2,495.5,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim snappy (3M),sure_3,2381.8,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim zstd (3M),sure_1,1067.8,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim zstd (3M),sure_2,2160.3,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim zstd (3M),sure_3,948.3,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim gzip (3M),sure_1,620.9,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim gzip (3M),sure_2,608.1,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim gzip (3M),sure_3,511.1,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,"her koşuda yeniden okuma, 1 ısınmadan sonra"
+Z2 biçim (3M),json_bolu_gzip_ortanca,11.75,kat,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,7148.0 ÷ 608.1
+Z2 biçim (3M),json_bolu_zstd_ortanca,6.69,kat,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,7148.0 ÷ 1067.8
+Z4 tarihe bölünmüş Parquet,toplam_bayt,51418677,bayt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,
+Z4 tarihe bölünmüş Parquet,ortalama_kb,418.4,KB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,toplam bayt ÷ 120 ÷ 1024
+Z4 dosya birleştirme önce (3M),sure_1,13607.6,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme önce (3M),sure_2,4564.3,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme önce (3M),sure_3,4886.5,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme önce (3M),sure_4,8032.0,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme önce (3M),sure_5,22618.1,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),sure_1,3424.8,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),sure_2,2564.9,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),sure_3,2290.3,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),sure_4,1588.4,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),sure_5,2294.9,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
+Z4 dosya birleştirme sonra (3M),toplam_bayt,43630258,bayt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,
+Z4 dosya birleştirme sonra (3M),ortalama_kb,2840.5,KB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,toplam bayt ÷ 15 ÷ 1024
+Z10 rota 5xx (3M),/urun/{id}:istek,1149195,istek,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,"temiz veri, 14 gün"
+Z10 rota 5xx (3M),/urun/{id}:hata_5xx,73498,olay,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,"temiz veri, 14 gün"
+Z10 rota 5xx (3M),/urun/{id}:trafik_payi,38.46,%,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,1149195 ÷ 2988220 temiz satır
+Z10 rota 5xx (3M),ilk10_oran_farki,0.12,puan,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,6.46 − 6.34
+Z8 bölüm kapasitesi 1 bölüm,bk1_olay,150326,olay,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,6 yığında işlenen toplam olay
+Z11 tepe yük,tepe_temiz,239809,olay,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,temiz tabloya giren tekil olay
+Z5 Spark UI (3M),gorev_sayisi,14,görev,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),sure_min,5,s,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),sure_ortanca,15,s,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),sure_max,15,s,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),gc_min,93.0,ms,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),gc_ortanca,0.5,s,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),girdi_gorev_basi,36.8,MiB,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),kayit_min,214182,kayıt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
+Z5 Spark UI (3M),kayit_max,214234,kayıt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/spark-ui-gorev-dagilimi.png,"Stage 0, karar deneyi, Summary Metrics"
