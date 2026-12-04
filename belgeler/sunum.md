@@ -70,6 +70,6 @@ Delta’nın commit günlüğü yarım yazımı görünmez kılar. Checkpoint ve
 | 30 saniyede uyarı | 21,863 saniye, bir koşu |
 | Geç veriden kayıp ≤ %1 | Kart oranında %0 |
 | Servis p99 ≤ 2.000 ms | Arama 8,082 ms, toplama 15,653 ms, her biri 100 tekrar |
-| 30 günlük ham saklama | Yaklaşık 690 GB ham JSONL; Zstandard Parquet’te JSON boyutunun %⟪zstd_json_oran⟫ kadarı |
+| 30 günlük ham saklama | Yaklaşık 690 GB ham JSONL; Zstandard Parquet’te JSON boyutunun %6,1 kadarı |
 
 [Proje deposu](https://github.com/KorayTemizkan/BSM461_Proje_1A_B201210555)

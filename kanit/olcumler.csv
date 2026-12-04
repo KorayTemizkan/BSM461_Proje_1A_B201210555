@@ -505,10 +505,11 @@ Z8 yeniden başlatma,yb_temiz_tekil,8996,olay,1,,ölçüm (deneyler),Ali / deney
 Z8 yeniden başlatma,yb_kayip,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
 Z8 yeniden başlatma,yb_tekrar,0,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
 Z8 yeniden başlatma,yb_pencere,8996,istek,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/yeniden-baslatma/yb-12031717-sayim.json,"SIGKILL 60. s, 180 s × 50 olay/s, --cikti s3"
-Z8 bölüm kapasitesi 1 bölüm,bk1_hiz,1547.8,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,"birikim eritme, maxOffsetsPerTrigger=30000, ilk yığın ısınma sayılmadı"
-Z8 bölüm kapasitesi 8 bölüm,bk8_hiz,2467.4,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p8-12031717-hiz.json,"birikim eritme, maxOffsetsPerTrigger=30000, ilk yığın ısınma sayılmadı"
-Z8 bölüm hesabı,bk_min_bolum,8,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈12000 ÷ 1547.8⌉
-Z8 bölüm hesabı,bk_onerilen_bolum,12,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈1.5 × 12000 ÷ 1547.8⌉
+Z8 bölüm kapasitesi 1 bölüm,bk1_hiz,1690.2,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,"4 tam yığın, 120000 olay; birikim eritme, maxOffsetsPerTrigger=30000; ilk (ısınma) ve kısmi son yığın hariç tam yığınlarda toplam olay ÷ toplam süre"
+Z8 bölüm kapasitesi 8 bölüm,bk8_hiz,3112.0,olay/s,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p8-12031717-hiz.json,"4 tam yığın, 119986 olay; birikim eritme, maxOffsetsPerTrigger=30000; ilk (ısınma) ve kısmi son yığın hariç tam yığınlarda toplam olay ÷ toplam süre"
+Z8 bölüm kapasitesi ölçeklenme,bk_olcek_kat,1.841,kat,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p8-12031717-hiz.json,"8 bölüm hızı ÷ 1 bölüm hızı, aynı bilgisayar"
+Z8 bölüm hesabı,bk_min_bolum,8,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈12000 ÷ 1690.2⌉
+Z8 bölüm hesabı,bk_onerilen_bolum,11,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈1.5 × 12000 ÷ 1690.2⌉
 Z11 tepe yük,tepe_gonderilen,240000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
 Z11 tepe yük,tepe_geride,32,yığın,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
 Z11 tepe yük,tepe_en_uzun_s,16059,ms,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
@@ -530,20 +531,20 @@ Z10 saatlik trafik,dip_istek,18319,istek,1,,ölçüm (deneyler),Ali / deneyler b
 Z10 rota 5xx,oran_ilk_oran,6.46,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/rota-5xx.csv,/yardim
 Z10 rota 5xx,oran_min,6.34,%,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/rota-5xx.csv,ilk 10 rota
 Z2 biçim json,json_mb,556027453,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
-Z2 biçim json,json_ms,69.3,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim json,json_ms,7148.0,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
 Z2 biçim snappy,snappy_mb,40625175,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
-Z2 biçim snappy,snappy_ms,64.9,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim snappy,snappy_ms,836.1,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
 Z2 biçim snappy,snappy_oran,7.306,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
 Z2 biçim zstd,zstd_mb,33867441,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
-Z2 biçim zstd,zstd_ms,85.3,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim zstd,zstd_ms,1067.8,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
 Z2 biçim zstd,zstd_json_oran,6.091,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
 Z2 biçim gzip,gzip_mb,34081474,bayt,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,"tek dosya, 3M satırdan temiz veri"
-Z2 biçim gzip,gzip_ms,78.0,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
+Z2 biçim gzip,gzip_ms,608.1,"ms (ortanca, 3 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,rota başına 5xx sorgusu
 Z2 biçim gzip,gzip_oran,6.129,% (JSON’a göre),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
 Z4 tarihe bölünmüş Parquet,pq_dosya,120,dosya,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/bicim-olcumu.txt,
 Z4 dosya birleştirme sonra,birlesik_dosya,15,dosya,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
-Z4 dosya birleştirme önce,birlesik_once_ms,98.6,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
-Z4 dosya birleştirme sonra,birlesik_sonra_ms,108.5,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
+Z4 dosya birleştirme önce,birlesik_once_ms,8032.0,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
+Z4 dosya birleştirme sonra,birlesik_sonra_ms,2294.9,"ms (ortanca, 5 tur)",1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/dosya-birlestirme.txt,
 Z5 karar broadcast-8,b8_ort,1356.3,ms (ortalama),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
 Z5 karar broadcast-8,b8_med,1239.4,ms (ortanca),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"
 Z5 karar broadcast-8,b8_shuffle_mb,92320,bayt (shuffle yazma),1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/toplu-3m/karar-deneyi.json,"1 ısınma + 5 tur, shuffle.partitions=8"

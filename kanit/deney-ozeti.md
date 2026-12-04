@@ -15,22 +15,24 @@
 | `b8_ort` | 1.356,3 |
 | `b8_shuffle_mb` | 0,09 |
 | `b8_strateji` | `BroadcastHashJoin` |
-| `bicim_karar` | Arşiv için Zstandard’ı seçiyoruz: üç kodek içinde en küçük dosyayı o verdi (JSON boyutunun %6,1 kadarı) ve 30 günlük saklamada alan kazancı, okuma süresindeki farktan daha önemlidir. |
+| `bicim_karar` | Arşiv için Gzip’i seçiyoruz: en küçük dosyalar arasındaki fark %2’nin altında kaldı (Zstandard 33,9 MB / 1.067,8 ms, Gzip 34,1 MB / 608,1 ms), aralarından okuması en hızlı olanı aldık. |
 | `bicim_satir` | 2.988.220 |
-| `bicim_yorum` | En küçük dosya: Parquet Zstandard (JSON boyutunun %6,1 kadarı). En hızlı sorgu: Parquet Snappy (64,9 ms; JSON 69,3 ms). |
+| `bicim_yorum` | En küçük dosya: Parquet Zstandard (JSON boyutunun %6,1 kadarı). En hızlı sorgu: Parquet Gzip (608,1 ms); aynı sorgu JSON’da 7.148,0 ms sürdü, 11,8 kat daha uzun. |
 | `birlesik_dosya` | 15 |
-| `birlesik_once_ms` | 98,6 |
+| `birlesik_karar` | Birleştirme hem nesne sayısını hem sorgu süresini azalttı; üretimde gün kapanınca o günün dosyalarını birleştiren bir adım (Delta’da `OPTIMIZE`) çalıştırırız. Kitteki toplu iş bu adımı içermez. |
+| `birlesik_once_ms` | 8.032,0 |
 | `birlesik_ort_kb` | 2.840,5 |
-| `birlesik_sonra_ms` | 108,5 |
-| `birlesik_yon` | çıktı |
-| `bk1_hiz` | 1.548 |
+| `birlesik_sonra_ms` | 2.294,9 |
+| `birlesik_yon` | indi |
+| `bk1_hiz` | 1.690 |
 | `bk1_olay` | 150.326 |
-| `bk8_hiz` | 2.467 |
-| `bk_karar` | 8 bölüm tepe hızını karşılıyor ama %50 payı bırakmıyor; üretimde konuyu 12 bölümle açarız. |
+| `bk8_hiz` | 3.112 |
+| `bk_karar` | Her bölüm ayrı bir yürütücüde bu hızla işlenirse 8 bölüm tepe hızını karşılar ama %50 payı bırakmaz; üretimde konuyu 11 bölümle açarız. Bu hesap bölümlerin ayrı makinelerde işlendiğini varsayar. Aynı bilgisayarda 8 bölüm, tek bölümün 1,8 katı hız verdi, 8 katı değil: görevler aynı 10 çekirdeği ve yaklaşık 1 GB’lık Spark belleğini paylaşıyor (günlüklerde bellek uyarıları var). |
 | `bk_min_bolum` | 8 |
-| `bk_onerilen_bolum` | 12 |
+| `bk_olcek_kat` | 1,8 |
+| `bk_onerilen_bolum` | 11 |
 | `bk_paralellik` | 10 |
-| `bk_z1_yorum` | bu sayı tek bilgisayarın 10 çekirdeğine sığar. Yani 1×’te dağıtık kurulumu hız değil, (2) ve (3)’teki çökme sonrası birikimi eritme payı ve hata toleransı ile 10× büyüme gerektirir. |
+| `bk_z1_yorum` | ama tek bilgisayarda 8 bölüm bile yalnız 3.112 olay/s işledi, tepe hızının %26 kadarı. Tepe yükü tek makinenin işleme gücünü aşar; akış katmanı 1×’te de dağıtık olmalıdır. |
 | `dip_istek` | 18.319 |
 | `dip_saat_araligi` | 05.00–05.59 |
 | `dosya_kat` | 8,0 |
@@ -57,10 +59,10 @@
 | `gec30w1_temiz` | 11.080 |
 | `gec30w1_temiz_tekrar` | 0 |
 | `gzip_mb` | 34,1 |
-| `gzip_ms` | 78,0 |
+| `gzip_ms` | 608,1 |
 | `gzip_oran` | 6,1 |
 | `json_mb` | 556,0 |
-| `json_ms` | 69,3 |
+| `json_ms` | 7.148,0 |
 | `k_bos` | 0 |
 | `k_dosya` | 14 |
 | `k_eksik` | 3.063 |
@@ -88,14 +90,15 @@
 | `ortam_tarih` | 3.12.2026 |
 | `pq_dosya` | 120 |
 | `pq_ort_kb` | 418,4 |
-| `rota_kisa` | 5xx adedinde ilk: `/urun/{id}` (73.498 / 1.149.195); oranda ilk: `/yardim` (%6,46). |
-| `rota_yorum` | `/urun/{id}` 1.149.195 istekte 73.498 hatayla adette ilk sıradadır; rotanın temiz trafikteki payı %38,5, hata oranı %6,40. Hata oranında en sorunlu rota: `/yardim` (153.191 istekte 9.899 hata, %6,46). İlk 10 rotanın hata oranları %6,34 ile %6,46 arasındadır. |
+| `rota_kisa` | 5xx oranı her rotada yaklaşık %6,4; en çok hatayı en çok trafik alan `/urun/{id}` üretiyor (73.498 / 1.149.195). |
+| `rota_ozet` | 5xx oranı ilk 10 rotada %6,34–%6,46 ile neredeyse aynı; hata adedini trafik belirliyor ve en çok hatayı trafiğin %38,5 payını alan `/urun/{id}` üretiyor. |
+| `rota_yorum` | `/urun/{id}` 1.149.195 istekte 73.498 hatayla adette ilk sıradadır; rotanın temiz trafikteki payı %38,5, hata oranı %6,40. Hata oranı ise ilk 10 rotada %6,34–%6,46 ile neredeyse aynıdır (fark 0,12 puan): hata adedini rotanın kendisi değil aldığı trafik belirliyor, belirli bir rota arızalı görünmüyor. |
 | `s8_med` | 2.666,6 |
 | `s8_ort` | 2.870,0 |
 | `s8_shuffle_mb` | 32,73 |
 | `s8_strateji` | `SortMergeJoin` |
 | `snappy_mb` | 40,6 |
-| `snappy_ms` | 64,9 |
+| `snappy_ms` | 836,1 |
 | `snappy_oran` | 7,3 |
 | `t_gecersiz` | 6.011 |
 | `t_ham` | 3.000.000 |
@@ -128,7 +131,7 @@
 | `zirve_saat_araligi` | 22.00–22.59 |
 | `zstd_json_oran` | 6,1 |
 | `zstd_mb` | 33,9 |
-| `zstd_ms` | 85,3 |
+| `zstd_ms` | 1.067,8 |
 
 ## Eksik deney çıktıları
 
@@ -144,13 +147,11 @@
 
 ## Elle doldurulacak alanlar
 
-- ⟪Ali soyadı⟫
 - ⟪Ali öğrenci no⟫
-- ⟪Ali’nin commit kimlikleri⟫
 - ⟪Koray öğrenci no⟫
-- ⟪Spark UI yorumu: aşamanın görev sayısı, ortanca ve en uzun görev süresi; fark büyükse çarpıklık⟫
 - ⟪Yüksel öğrenci no⟫
 - ⟪teslim commit kimliği⟫
+- ⟪yeniden ölçüm commit kimliği⟫
 
 ## Değeri hesaplanamayan alanlar
 

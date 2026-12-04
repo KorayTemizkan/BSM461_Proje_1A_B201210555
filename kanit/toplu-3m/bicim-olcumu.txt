@@ -1,9 +1,9 @@
 Biçim deneyi: 2988220 temiz satır | rota başına 5xx sayımı
 biçim | dosya adedi | bayt | 3 sorgu süresi (ms) | medyan (ms)
-JSON | 1 | 556027453 | 69.3 / 59.6 / 76.0 | 69.3
-Parquet/Snappy | 1 | 40625175 | 66.1 / 59.9 / 64.9 | 64.9
-Parquet/Zstandard | 1 | 33867441 | 85.3 / 55.3 / 90.8 | 85.3
-Parquet/Gzip | 1 | 34081474 | 78.0 / 73.4 / 81.9 | 78.0
+JSON | 1 | 556027453 | 8149.8 / 7148.0 / 4496.6 | 7148.0
+Parquet/Snappy | 1 | 40625175 | 836.1 / 495.5 / 2381.8 | 836.1
+Parquet/Zstandard | 1 | 33867441 | 1067.8 / 2160.3 / 948.3 | 1067.8
+Parquet/Gzip | 1 | 34081474 | 620.9 / 608.1 / 511.1 | 608.1
 Tarihe bölünmüş Parquet: 120 dosya | 51418677 bayt | ortalama 428489.0 bayt/dosya
 Plan · Parquet · yalnız 2026-12-03 tarihindeki 5xx hataları
 == Physical Plan ==
@@ -17,41 +17,41 @@ AdaptiveSparkPlan (7)
 
 
 (1) Scan parquet 
-Output [3]: [rota#1636, durum#1637, tarih#1642]
+Output [3]: [rota#2166, durum#2167, tarih#2172]
 Batched: true
 Location: InMemoryFileIndex [s3a://islenmis/toplu-log]
-PartitionFilters: [isnotnull(tarih#1642), (tarih#1642 = 2026-12-03)]
+PartitionFilters: [isnotnull(tarih#2172), (tarih#2172 = 2026-12-03)]
 PushedFilters: [IsNotNull(durum), GreaterThanOrEqual(durum,500), LessThanOrEqual(durum,599)]
 ReadSchema: struct<rota:string,durum:int>
 
 (2) Filter
-Input [3]: [rota#1636, durum#1637, tarih#1642]
-Condition : ((isnotnull(durum#1637) AND (durum#1637 >= 500)) AND (durum#1637 <= 599))
+Input [3]: [rota#2166, durum#2167, tarih#2172]
+Condition : ((isnotnull(durum#2167) AND (durum#2167 >= 500)) AND (durum#2167 <= 599))
 
 (3) Project
-Output [1]: [rota#1636]
-Input [3]: [rota#1636, durum#1637, tarih#1642]
+Output [1]: [rota#2166]
+Input [3]: [rota#2166, durum#2167, tarih#2172]
 
 (4) HashAggregate
-Input [1]: [rota#1636]
-Keys [1]: [rota#1636]
+Input [1]: [rota#2166]
+Keys [1]: [rota#2166]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#1685L]
-Results [2]: [rota#1636, count#1686L]
+Aggregate Attributes [1]: [count#2215L]
+Results [2]: [rota#2166, count#2216L]
 
 (5) Exchange
-Input [2]: [rota#1636, count#1686L]
-Arguments: hashpartitioning(rota#1636, 8), ENSURE_REQUIREMENTS, [plan_id=825]
+Input [2]: [rota#2166, count#2216L]
+Arguments: hashpartitioning(rota#2166, 8), ENSURE_REQUIREMENTS, [plan_id=1488]
 
 (6) HashAggregate
-Input [2]: [rota#1636, count#1686L]
-Keys [1]: [rota#1636]
+Input [2]: [rota#2166, count#2216L]
+Keys [1]: [rota#2166]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#1681L]
-Results [2]: [rota#1636, count(1)#1681L AS count#1682L]
+Aggregate Attributes [1]: [count(1)#2211L]
+Results [2]: [rota#2166, count(1)#2211L AS count#2212L]
 
 (7) AdaptiveSparkPlan
-Output [2]: [rota#1636, count#1682L]
+Output [2]: [rota#2166, count#2212L]
 Arguments: isFinalPlan=false
 
 
