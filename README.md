@@ -125,6 +125,7 @@ Rapordaki Z2, Z4, Z5, Z8, Z10 ve Z11 ölçümlerinin hepsi `deneyler/` altındak
 ```bash
 sudo bash deneyler/hepsi.sh        # 00 ortam · 01 watermark · 02 yeniden başlatma · 03 bölüm kapasitesi ve tepe yük · 04 toplu 3M
 sudo bash deneyler/05_spark_ui.sh  # Spark UI ekran görüntüleri için (bilgisayar başındayken)
+sudo bash deneyler/06_bicim_yeniden.sh  # yalnız biçim ve dosya birleştirme ölçümlerini yeniden alır
 python3 deneyler/ozet.py --doldur  # rapor ve sunumdaki ölçüm alanlarını doldurur
 ```
 
@@ -134,6 +135,7 @@ python3 deneyler/ozet.py --doldur  # rapor ve sunumdaki ölçüm alanlarını do
 | `02_yeniden_baslatma.sh` | `SIGKILL` sonrası aynı checkpoint’le kayıp ve çift yazım | `kanit/yeniden-baslatma.csv`, `kanit/yeniden-baslatma/` |
 | `03_bolum_kapasitesi.sh` | Bir ve sekiz bölümün tüketim hızı, canlı tepe yükü | `kanit/bolum-kapasitesi/` |
 | `04_toplu_3m.sh` | 3 milyon satırda kirli veri, biçim/kodek, dosya düzeni, toplu iş, broadcast kararı | `kanit/toplu-3m/`, `kanit/explain-toplu-3m.txt`, `kanit/explain-karar-deneyi.txt` |
+| `06_bicim_yeniden.sh` | 04’ün tablolarıyla biçim/kodek ve dosya birleştirme süresini yeniden ölçer (ilk ölçümde okuma aşaması atlanıyordu; o çıktı `*-ilk.txt`) | `kanit/toplu-3m/bicim-olcumu.txt`, `kanit/toplu-3m/dosya-birlestirme.txt` |
 
 ## 5. Tarihi sabitlenmiş 10.000 satırlık ilk pilotu yeniden üret
 

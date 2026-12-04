@@ -59,15 +59,20 @@ def main():
             adet = okunan.count()
             if adet != temiz_adet:
                 raise RuntimeError(f"{ad}: {adet} satır okundu, {temiz_adet} bekleniyordu.")
+            # Her koşuda dosya yeniden okunur ve sorgu baştan kurulur. Aynı DataFrame tekrar
+            # çalıştırılsaydı Spark ilk koşunun shuffle çıktısını yeniden kullanır, okuma aşamasını
+            # atlar ve ölçülen süre biçimi hiç içermezdi (ilk ölçümümüzde böyle oldu).
             olcumler[ad] = {
-                "sorgu": hata_sorgusu(okunan),
+                "sorgu": lambda bicim=bicim, adres=adres: hata_sorgusu(
+                    spark.read.format(bicim).schema(loglar.schema).load(adres)
+                ),
                 "boyut": dosya_ozeti(spark, adres),
                 "sureler": [],
             }
 
         beklenen = None
         for olcum in olcumler.values():
-            sonuc = {satir.rota: satir["count"] for satir in olcum["sorgu"].collect()}
+            sonuc = {satir.rota: satir["count"] for satir in olcum["sorgu"]().collect()}
             if beklenen is None:
                 beklenen = sonuc
             elif sonuc != beklenen:
@@ -78,7 +83,7 @@ def main():
         for tur in range(3):
             for olcum in sirali[tur:] + sirali[:tur]:
                 baslangic = perf_counter()
-                satirlar = olcum["sorgu"].collect()
+                satirlar = olcum["sorgu"]().collect()
                 olcum["sureler"].append((perf_counter() - baslangic) * 1000)
                 if {satir.rota: satir["count"] for satir in satirlar} != beklenen:
                     raise RuntimeError("Tekrarlı ölçümde sorgu sonucu değişti.")

@@ -10,6 +10,7 @@ Bu klasördeki betikler raporun ölçüm isteyen bütün eksiklerini tek komutla
 | `03_bolum_kapasitesi.sh` | Z8, Z11 | Bir ve sekiz Kafka bölümünün saniyede kaç olay eritebildiği; saniyede 2.000 olayla canlı tepe yükü | ~15 dk |
 | `04_toplu_3m.sh` | Z2, Z4, Z5, Z10 | 3 milyon olay / 14 gün: kirli veri, JSON–Parquet–kodek, dosya düzeni, toplu iş ve planı, broadcast kararı, iki grafik | 25–45 dk |
 | `05_spark_ui.sh` | Z5 | Spark UI ekran görüntüleri için performans deneyini UI açıkken tekrar koşar | ~10 dk |
+| `06_bicim_yeniden.sh` | Z2, Z4 | Biçim/kodek ve dosya birleştirme süresini düzeltilmiş betiklerle yeniden ölçer, raporu doldurur | ~10 dk |
 | `ozet.py` | hepsi | Sonuçları `kanit/deney-ozeti.md`'de toplar, `kanit/olcumler.csv`'ye ekler, `--doldur` ile rapordaki ⟪…⟫ alanlarını doldurur | saniyeler |
 
 ## Önkoşullar
@@ -72,6 +73,16 @@ Deneyler: ./deneyler/hepsi.sh (betikler Claude ile hazırlandı, rapor Bölüm 1
 Sıfırdan çalıştırma testi: kanit/sifirdan-calistirma.md"
 git push
 ```
+
+## Ölçüm düzeltmesi (4 Aralık)
+
+İlk koşudaki biçim ve dosya birleştirme süreleri geçersizdi: betikler aynı DataFrame'i tekrar çalıştırdığı için Spark ilk koşunun shuffle çıktısını yeniden kullanıp **dosya okuma aşamasını atlıyordu** (556 MB JSON ile 34 MB Parquet aynı ~70 ms'de "bitiyordu"). Betikler düzeltildi; her ölçümde dosya yeniden okunuyor. Kit hâlâ açıkken:
+
+```bash
+sudo bash deneyler/06_bicim_yeniden.sh 2>&1 | tee bicim-yeniden.log
+```
+
+S3'teki toplu tablolar silindiyse betik söyler; o zaman önce `sudo bash deneyler/04_toplu_3m.sh`. Bölüm kapasitesi hesabındaki hata (kısmi son yığının hıza katılması) mevcut kanıttan düzeltildi, o deneyi yeniden çalıştırmak gerekmiyor.
 
 ## Teslim günü (11 Aralık 23.59'dan önce)
 

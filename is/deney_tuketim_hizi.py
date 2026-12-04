@@ -65,7 +65,9 @@ def main():
                                  "olay_s": round(satir / (sure_ms / 1000), 1)})
         if not yiginlar:
             raise RuntimeError("Hiç mikro-yığın işlenmedi: konu boş mu?")
-        olculen = yiginlar[1:] or yiginlar  # ilk yığın ısınma
+        # İlk yığın ısınmadır; birikimin sonundaki kısmi yığın da kapasiteyi değil sabit yığın
+        # maliyetini ölçer. Hız yalnız tam yığınlardan, toplam olay ÷ toplam süre olarak alınır.
+        olculen = [y for y in yiginlar[1:] if y["satir"] >= 0.9 * a.batch_limit] or yiginlar[1:] or yiginlar
         toplam_satir = sum(y["satir"] for y in olculen)
         toplam_ms = sum(y["sure_ms"] for y in olculen)
         bolum = 0

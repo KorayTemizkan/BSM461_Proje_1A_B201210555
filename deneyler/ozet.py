@@ -220,42 +220,59 @@ def yeniden_baslatma(t):
 
 
 # ── Z8 bölüm kapasitesi, Z11 tepe yük ───────────────────────────────────────
+def tam_yigin_hizi(h):
+    """İlk (ısınma) ve kısmi son yığın hariç tam yığınlarda toplam olay ÷ toplam süre."""
+    tam = [y for y in h["yiginlar"][1:] if y["satir"] >= 0.9 * h["batch_limit"]] or h["yiginlar"][1:] or h["yiginlar"]
+    satir = sum(y["satir"] for y in tam)
+    return satir / (sum(y["sure_ms"] for y in tam) / 1000), len(tam), satir
+
+
 def kapasite(t):
     p1, p8 = son_dosya("bolum-kapasitesi/bk-p1-*-hiz.json"), son_dosya("bolum-kapasitesi/bk-p8-*-hiz.json")
     if not p1 or not p8:
         t.eksik.append("Bölüm kapasitesi (deneyler/03_bolum_kapasitesi.sh, bölüm A)")
     else:
         h1, h8 = json_oku(p1), json_oku(p8)
-        kosul = f"birikim eritme, maxOffsetsPerTrigger={h1['batch_limit']}, ilk yığın ısınma sayılmadı"
-        hiz1 = h1["ortanca_olay_s"]
-        t.ekle("bk1_hiz", sayi(hiz1), hiz1, "Z8 bölüm kapasitesi 1 bölüm", "olay/s",
-               f"kanit/bolum-kapasitesi/{p1.name}", kosul)
-        t.ekle("bk8_hiz", sayi(h8["ortanca_olay_s"]), h8["ortanca_olay_s"], "Z8 bölüm kapasitesi 8 bölüm",
-               "olay/s", f"kanit/bolum-kapasitesi/{p8.name}", kosul)
-        toplam = sum(y["satir"] for y in h1["yiginlar"])
-        t.ekle("bk1_olay", sayi(toplam))
+        hiz1, yigin1, satir1 = tam_yigin_hizi(h1)
+        hiz8, yigin8, satir8 = tam_yigin_hizi(h8)
+        kosul = (f"birikim eritme, maxOffsetsPerTrigger={h1['batch_limit']}; ilk (ısınma) ve kısmi son yığın hariç "
+                 "tam yığınlarda toplam olay ÷ toplam süre")
+        t.ekle("bk1_hiz", sayi(hiz1), round(hiz1, 1), "Z8 bölüm kapasitesi 1 bölüm", "olay/s",
+               f"kanit/bolum-kapasitesi/{p1.name}", f"{yigin1} tam yığın, {satir1} olay; {kosul}")
+        t.ekle("bk8_hiz", sayi(hiz8), round(hiz8, 1), "Z8 bölüm kapasitesi 8 bölüm", "olay/s",
+               f"kanit/bolum-kapasitesi/{p8.name}", f"{yigin8} tam yığın, {satir8} olay; {kosul}")
+        t.ekle("bk1_olay", sayi(sum(y["satir"] for y in h1["yiginlar"])))
         t.ekle("bk_paralellik", sayi(h1["spark_paralellik"]))
+        t.ekle("bk_olcek_kat", kat(hiz8, hiz1), round(hiz8 / hiz1, 3), "Z8 bölüm kapasitesi ölçeklenme", "kat",
+               f"kanit/bolum-kapasitesi/{p8.name}", "8 bölüm hızı ÷ 1 bölüm hızı, aynı bilgisayar")
         en_az = math.ceil(TEPE_HIZI / hiz1)
         oneri = math.ceil(PAY * TEPE_HIZI / hiz1)
         t.ekle("bk_min_bolum", sayi(en_az), en_az, "Z8 bölüm hesabı", "bölüm",
-               f"kanit/bolum-kapasitesi/{p1.name}", f"⌈{TEPE_HIZI} ÷ {hiz1}⌉")
+               f"kanit/bolum-kapasitesi/{p1.name}", f"⌈{TEPE_HIZI} ÷ {round(hiz1, 1)}⌉")
         t.ekle("bk_onerilen_bolum", sayi(oneri), oneri, "Z8 bölüm hesabı", "bölüm",
-               f"kanit/bolum-kapasitesi/{p1.name}", f"⌈{PAY} × {TEPE_HIZI} ÷ {hiz1}⌉")
+               f"kanit/bolum-kapasitesi/{p1.name}", f"⌈{PAY} × {TEPE_HIZI} ÷ {round(hiz1, 1)}⌉")
+        paralel = h1["spark_paralellik"]
         if oneri <= 8:
             karar = "Seçtiğimiz 8 bölüm bu hesabı payıyla karşılıyor."
         elif en_az <= 8:
-            karar = (f"8 bölüm tepe hızını karşılıyor ama %50 payı bırakmıyor; üretimde konuyu {sayi(oneri)} "
-                     "bölümle açarız.")
+            karar = (f"Her bölüm ayrı bir yürütücüde bu hızla işlenirse 8 bölüm tepe hızını karşılar ama %50 payı "
+                     f"bırakmaz; üretimde konuyu {sayi(oneri)} bölümle açarız.")
         else:
-            karar = (f"Yerel kitte 8 bölümle kaldık, çünkü tek bilgisayarda Spark aynı anda en fazla "
-                     f"{sayi(h1['spark_paralellik'])} görev çalıştırır; üretimde konu {sayi(oneri)} bölümle açılır "
-                     "ve yürütücü sayısı buna göre ölçeklenir.")
+            karar = f"8 bölüm tepe hızına yetmez; üretimde konuyu {sayi(oneri)} bölümle açarız."
+        if hiz8 / hiz1 < 0.75 * 8:
+            karar += (f" Bu hesap bölümlerin ayrı makinelerde işlendiğini varsayar. Aynı bilgisayarda 8 bölüm, tek "
+                      f"bölümün {kat(hiz8, hiz1)} katı hız verdi, 8 katı değil: görevler aynı {sayi(paralel)} çekirdeği "
+                      "ve yaklaşık 1 GB’lık Spark belleğini paylaşıyor (günlüklerde bellek uyarıları var).")
         t.ekle("bk_karar", karar)
-        paralel = h1["spark_paralellik"]
-        t.ekle("bk_z1_yorum",
-               f"bu sayı tek bilgisayarın {sayi(paralel)} çekirdeğini aşar, ayrı yürütücüler gerekir." if en_az > paralel
-               else f"bu sayı tek bilgisayarın {sayi(paralel)} çekirdeğine sığar. Yani 1×’te dağıtık kurulumu hız değil, "
-                    "(2) ve (3)’teki çökme sonrası birikimi eritme payı ve hata toleransı ile 10× büyüme gerektirir.")
+        if hiz8 < TEPE_HIZI:
+            z1 = (f"ama tek bilgisayarda 8 bölüm bile yalnız {sayi(hiz8)} olay/s işledi, tepe hızının "
+                  f"%{ondalik(100 * hiz8 / TEPE_HIZI, 0)} kadarı. Tepe yükü tek makinenin işleme gücünü aşar; akış "
+                  "katmanı 1×’te de dağıtık olmalıdır.")
+        else:
+            z1 = (f"tek bilgisayarda 8 bölüm {sayi(hiz8)} olay/s işledi ve tepe hızına yetti. Yani 1×’te dağıtık "
+                  "kurulumu hız değil, (2) ve (3)’teki çökme sonrası birikimi eritme payı ve hata toleransı ile 10× "
+                  "büyüme gerektirir.")
+        t.ekle("bk_z1_yorum", z1)
 
     ozet = son_dosya("bolum-kapasitesi/tepe-*-ozet.csv")
     if not ozet:
@@ -356,17 +373,28 @@ def toplu(t):
         t.ekle("oran_min", ondalik(en_dusuk, 2), en_dusuk, "Z10 rota 5xx", "%", "kanit/toplu-3m/rota-5xx.csv", "ilk 10 rota")
         t.ekle("oran_max", ondalik(oran["oran"], 2))
         pay = 100 * adet["istek"] / temiz
+        genel = 100 * sum(r["hata"] for r in rotalar) / sum(r["istek"] for r in rotalar)
+        aralik = f"%{ondalik(en_dusuk, 2)}–%{ondalik(oran['oran'], 2)}"
         cumle = (f"`{adet['rota']}` {sayi(adet['istek'])} istekte {sayi(adet['hata'])} hatayla adette ilk sıradadır; "
                  f"rotanın temiz trafikteki payı %{ondalik(pay, 1)}, hata oranı %{ondalik(adet['oran'], 2)}.")
-        if oran["rota"] == adet["rota"]:
-            cumle += " Hata oranında da ilk sırada aynı rota vardır."
+        if oran["oran"] - en_dusuk < 0.5:   # yüzde puan: oranlar neredeyse aynı
+            cumle += (f" Hata oranı ise ilk 10 rotada {aralik} ile neredeyse aynıdır (fark "
+                      f"{ondalik(oran['oran'] - en_dusuk, 2)} puan): hata adedini rotanın kendisi değil aldığı trafik "
+                      "belirliyor, belirli bir rota arızalı görünmüyor.")
+            kisa = (f"5xx oranı her rotada yaklaşık %{ondalik(genel, 1)}; en çok hatayı en çok trafik alan "
+                    f"`{adet['rota']}` üretiyor ({sayi(adet['hata'])} / {sayi(adet['istek'])}).")
+            ozet3 = (f"5xx oranı ilk 10 rotada {aralik} ile neredeyse aynı; hata adedini trafik belirliyor ve en çok "
+                     f"hatayı trafiğin %{ondalik(pay, 1)} payını alan `{adet['rota']}` üretiyor.")
         else:
             cumle += (f" Hata oranında en sorunlu rota: `{oran['rota']}` ({sayi(oran['istek'])} istekte "
-                      f"{sayi(oran['hata'])} hata, %{ondalik(oran['oran'], 2)}).")
-        cumle += f" İlk 10 rotanın hata oranları %{ondalik(en_dusuk, 2)} ile %{ondalik(oran['oran'], 2)} arasındadır."
+                      f"{sayi(oran['hata'])} hata, %{ondalik(oran['oran'], 2)}). İlk 10 rotanın hata oranları {aralik}.")
+            kisa = (f"5xx adedinde ilk: `{adet['rota']}` ({sayi(adet['hata'])} / {sayi(adet['istek'])}); "
+                    f"oranda ilk: `{oran['rota']}` (%{ondalik(oran['oran'], 2)}).")
+            ozet3 = (f"5xx adedinde ilk rota `{adet['rota']}`, hata oranında ilk rota `{oran['rota']}` "
+                     f"(%{ondalik(oran['oran'], 2)}).")
         t.ekle("rota_yorum", cumle)
-        t.ekle("rota_kisa", f"5xx adedinde ilk: `{adet['rota']}` ({sayi(adet['hata'])} / {sayi(adet['istek'])}); "
-                            f"oranda ilk: `{oran['rota']}` (%{ondalik(oran['oran'], 2)}).")
+        t.ekle("rota_kisa", kisa)
+        t.ekle("rota_ozet", ozet3)
     else:
         t.eksik.append("Rota 5xx sonucu")
 
@@ -397,15 +425,25 @@ def toplu(t):
             kucuk = min(sonuc, key=lambda k: sonuc[k][0])
             hizli = min(sonuc, key=lambda k: sonuc[k][1])
             parquet = {k: v for k, v in sonuc.items() if k != "json"}
-            arsiv = min(parquet, key=lambda k: parquet[k][0])
+            en_kucuk = min(v[0] for v in parquet.values())
+            adaylar = {k: v for k, v in parquet.items() if v[0] <= en_kucuk * 1.02}
+            arsiv = min(adaylar, key=lambda k: adaylar[k][1])
             belirtme = {"snappy": "Snappy’yi", "zstd": "Zstandard’ı", "gzip": "Gzip’i"}
-            t.ekle("bicim_karar",
-                   f"Arşiv için {belirtme[arsiv]} seçiyoruz: üç kodek içinde en küçük dosyayı o verdi "
-                   f"(JSON boyutunun %{ondalik(100 * parquet[arsiv][0] / json_bayt, 1)} kadarı) ve 30 günlük "
-                   "saklamada alan kazancı, okuma süresindeki farktan daha önemlidir.")
+            adlar0 = {"snappy": "Snappy", "zstd": "Zstandard", "gzip": "Gzip"}
+            if len(adaylar) > 1:
+                liste = ", ".join(f"{adlar0[k]} {ondalik(v[0] / 1e6, 1)} MB / {ondalik(v[1], 1)} ms"
+                                  for k, v in sorted(adaylar.items(), key=lambda kv: kv[1][0]))
+                karar = (f"Arşiv için {belirtme[arsiv]} seçiyoruz: en küçük dosyalar arasındaki fark %2’nin altında "
+                         f"kaldı ({liste}), aralarından okuması en hızlı olanı aldık.")
+            else:
+                karar = (f"Arşiv için {belirtme[arsiv]} seçiyoruz: üç kodek içinde en küçük dosyayı o verdi (JSON "
+                         f"boyutunun %{ondalik(100 * parquet[arsiv][0] / json_bayt, 1)} kadarı) ve 30 günlük "
+                         "saklamada alan kazancı okuma süresindeki farktan daha önemlidir.")
+            t.ekle("bicim_karar", karar)
             t.ekle("bicim_yorum",
                    f"En küçük dosya: {adlar[kucuk]} (JSON boyutunun %{ondalik(100 * sonuc[kucuk][0] / json_bayt, 1)} kadarı). "
-                   f"En hızlı sorgu: {adlar[hizli]} ({ondalik(sonuc[hizli][1], 1)} ms; JSON {ondalik(sonuc['json'][1], 1)} ms).")
+                   f"En hızlı sorgu: {adlar[hizli]} ({ondalik(sonuc[hizli][1], 1)} ms); aynı sorgu JSON’da "
+                   f"{ondalik(sonuc['json'][1], 1)} ms sürdü, {kat(sonuc['json'][1], sonuc[hizli][1])} kat daha uzun.")
         else:
             t.eksik.append("Biçim ölçümü satırları")
         m = re.search(r"Tarihe bölünmüş Parquet: (\d+) dosya \| (\d+) bayt", metin)
@@ -435,6 +473,19 @@ def toplu(t):
                    "ms (ortanca, 5 tur)", "kanit/toplu-3m/dosya-birlestirme.txt", "")
             fark = (sonra[3] - once[3]) / once[3] if once[3] else 0
             t.ekle("birlesik_yon", "indi" if fark < -0.05 else "çıktı" if fark > 0.05 else "çıktı; fark %5’in altında kaldı")
+            kat_dosya = kat(once[0], sonra[0])
+            if fark < -0.05:
+                bk = ("Birleştirme hem nesne sayısını hem sorgu süresini azalttı; üretimde gün kapanınca o günün "
+                      "dosyalarını birleştiren bir adım (Delta’da `OPTIMIZE`) çalıştırırız. Kitteki toplu iş bu adımı içermez.")
+            elif fark <= 0.05:
+                bk = (f"Birleştirme sorgu süresini değiştirmedi ama nesne sayısını {kat_dosya} kat azalttı; 30 günlük "
+                      "saklamada listeleme maliyeti büyüyeceği için üretimde gün kapanınca birleştirme (Delta’da "
+                      "`OPTIMIZE`) çalıştırırız. Kitteki toplu iş bu adımı içermez.")
+            else:
+                bk = (f"Birleştirme nesne sayısını {kat_dosya} kat azalttı ama sorguyu yavaşlattı: gün başına tek "
+                      "dosya, o günün okumasını tek göreve indiriyor. Bu boyutta birleştirme yapmıyoruz; dosya sayısı "
+                      "binlere çıkarsa yeniden ölçeriz.")
+            t.ekle("birlesik_karar", bk)
             t.ekle("dosya_kat", kat(once[0], sonra[0]))
             if "pq_dosya" not in t.d:
                 t.ekle("pq_dosya", sayi(once[0]))

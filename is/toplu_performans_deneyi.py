@@ -33,10 +33,16 @@ def main():
         if sonra.count() != onceki_adet:
             raise RuntimeError("Birleştirme satır sayısını değiştirdi.")
 
-        sorgular = {"önce": hata_sorgusu(once), "sonra": hata_sorgusu(sonra)}
+        # Her koşuda dosyalar yeniden okunur ve sorgu baştan kurulur. Aynı DataFrame tekrar
+        # çalıştırılsaydı Spark ilk koşunun shuffle çıktısını yeniden kullanır, okuma aşamasını
+        # atlar ve ölçülen süre dosya düzenini hiç içermezdi.
+        sorgular = {
+            "önce": lambda: hata_sorgusu(spark.read.parquet(kaynak)),
+            "sonra": lambda: hata_sorgusu(spark.read.parquet(hedef)),
+        }
         spark.sparkContext.setJobGroup("isinma", "Her iki Parquet düzeni için ısınma")
-        beklenen = {satir.rota: satir["count"] for satir in sorgular["önce"].collect()}
-        if {satir.rota: satir["count"] for satir in sorgular["sonra"].collect()} != beklenen:
+        beklenen = {satir.rota: satir["count"] for satir in sorgular["önce"]().collect()}
+        if {satir.rota: satir["count"] for satir in sorgular["sonra"]().collect()} != beklenen:
             raise RuntimeError("Birleştirme 5xx sorgusunun sonucunu değiştirdi.")
 
         sureler = {"önce": [], "sonra": []}
@@ -45,7 +51,7 @@ def main():
             for ad in sira:
                 spark.sparkContext.setJobGroup(f"{ad}-{tur}", f"5xx sorgusu: {ad}, tur {tur}")
                 baslangic = perf_counter()
-                satirlar = sorgular[ad].collect()
+                satirlar = sorgular[ad]().collect()
                 sureler[ad].append((perf_counter() - baslangic) * 1000)
                 if {satir.rota: satir["count"] for satir in satirlar} != beklenen:
                     raise RuntimeError(f"{ad}: rota başına 5xx sayımı farklı.")
