@@ -5,7 +5,7 @@
 **Şube 1A · Grup B201210555**
 
 **Üyeler**  
-Koray Temizkan (⟪Koray öğrenci no⟫) · Yüksel Çoban (⟪Yüksel öğrenci no⟫) · Ali Elhuseyin (⟪Ali öğrenci no⟫)
+Koray Temizkan (B231210010) · Yüksel Çoban (B231210084) · Ali Elhuseyin (B201210555)
 
 **Şablon**  
 Şablon 1 · Web sunucu log analizi ve pano
