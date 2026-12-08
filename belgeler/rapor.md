@@ -396,4 +396,4 @@ Koray Temizkan — Onaylıyorum, 8 Aralık 2026.
 
 Yüksel Çoban  ____________________________________
 
-Ali Elhuseyin  Onaylıyorum, 08.12.2026
+Ali Elhüseyin  Onaylıyorum, 08.12.2026
