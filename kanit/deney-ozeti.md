@@ -111,7 +111,7 @@
 | `tepe_gonderilen` | 240.000 |
 | `tepe_hiz` | 2.000 |
 | `tepe_sure` | 120 |
-| `tepe_yorum` | Saniyede 2.000 olayda 32 mikro-yığın 5 saniyelik tetiği aştı, en uzunu 16,1 saniye sürdü; 30 saniyelik hedefin altında kaldı ama birikim sürerse uyarı gecikir. Üretici bitince bekleyen veri işlendi ve temiz tabloya 239.809 olay girdi. |
+| `tepe_yorum` | Üretici hedefi 2.000 olay/s iken 32 mikro-yığın 5 saniyelik tetiği aştı. Bu koşuda uçtan uca uyarı gecikmesi ölçülmedi. Tetiği aşan en uzun yığın 16,1 saniye sürdü. Üretici bitince bekleyen veri işlendi ve temiz tabloya 239.809 olay girdi. |
 | `uretici_tekrar` | 5.769 |
 | `wm_hiz` | 50 |
 | `wm_odun_yorum` | ölçümde kart oranında kayıp %0, %30 geç veride %0 oldu; 1 dakikalık watermark aynı veride %26,07 kaybettirdi. |
@@ -125,7 +125,7 @@
 | `yb_sure` | 180 |
 | `yb_tekrar` | 0 |
 | `yb_temiz_tekil` | 8.996 |
-| `yb_yorum` | Çökme hiçbir olayı kaybettirmedi, hiçbir olayı iki kez yazdırmadı. Spark yarıda kalan yığını checkpoint’ten yeniden yürüttü; Delta, `txnVersion` sayesinde daha önce yazılmış yığının ikinci commit’ini atladı. |
+| `yb_yorum` | Bu koşuda çökme ve yeniden başlatma sonrasında kayıp ve tekrar sayısı sıfırdı. Spark checkpoint’ten devam eder. Bir yığın tekrar yürütülürse Delta işlem kimlikleri aynı yığının yeniden commit edilmesini önler. |
 | `yb_yorum_kisa` | çökme ve yeniden başlatmada kaybolan da iki kez yazılan da olay olmadı. |
 | `zirve_dip_kat` | 13,0 |
 | `zirve_istek` | 238.843 |
@@ -148,9 +148,6 @@
 
 ## Elle doldurulacak alanlar
 
-- ⟪Ali öğrenci no⟫
-- ⟪Koray öğrenci no⟫
-- ⟪Yüksel öğrenci no⟫
 - ⟪teslim commit kimliği⟫
 
 ## Değeri hesaplanamayan alanlar

@@ -45,9 +45,9 @@ Canlı gösterim aksarsa yedek ekran kaydına geçilir. Kanıtlar `kanit/uyari-a
 |---|---|
 | Spark 3.010.000 satırı yazarken `Ctrl+C` | Delta: **sürüm 0 · 1.000 satır okunabildi** · Parquet: **`UNABLE_TO_INFER_SCHEMA`** |
 | Akış işi `SIGKILL` ile çöktü, aynı checkpoint’le döndü | Kaybolan olay **0**, iki kez yazılan olay **0** |
-| Tepe yük: 2.000 olay/s | 32 mikro-yığın 5 s tetiği aştı, en uzunu 16,1 s |
+| Üretici hedefi 2.000 olay/s | 32 mikro-yığın 5 s tetiği aştı. En uzun yığın 16,1 s sürdü. |
 
-Delta’nın commit günlüğü yarım yazımı görünmez kılar. Checkpoint ve idempotent Delta yazımı çökmeden sonra her olayı bir kez sayar.
+Delta’nın commit günlüğü yarım yazımı görünmez kılar. Yeniden başlatma koşusunda checkpoint ve idempotent Delta yazımıyla 8.996 geçerli olayın tamamı birer kez sayıldı.
 
 <!-- sayfa -->
 

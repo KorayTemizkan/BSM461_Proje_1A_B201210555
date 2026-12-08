@@ -201,8 +201,9 @@ def yeniden_baslatma(t):
     kayip, tekrar = s["kaybolan"], s["temiz_tekrar_eden"]
     pencere_esit = s["pencere_toplami"] == s["temiz_tekil"]
     if kayip == 0 and tekrar == 0:
-        uzun = ("Çökme hiçbir olayı kaybettirmedi, hiçbir olayı iki kez yazdırmadı. Spark yarıda kalan yığını "
-                "checkpoint’ten yeniden yürüttü; Delta, `txnVersion` sayesinde daha önce yazılmış yığının ikinci commit’ini atladı.")
+        uzun = ("Bu koşuda çökme ve yeniden başlatma sonrasında kayıp ve tekrar sayısı sıfırdı. "
+                "Spark checkpoint’ten devam eder. Bir yığın tekrar yürütülürse Delta işlem kimlikleri "
+                "aynı yığının yeniden commit edilmesini önler.")
         kisa = "çökme ve yeniden başlatmada kaybolan da iki kez yazılan da olay olmadı."
     else:
         uzun = (f"Çökmeden sonra {sayi(kayip)} olay kayboldu ve {sayi(tekrar)} olay temiz tabloya iki kez yazıldı. "
@@ -280,7 +281,7 @@ def kapasite(t):
         return
     r = csv_oku(ozet)[-1]
     kaynak, deney = f"kanit/bolum-kapasitesi/{ozet.name}", "Z11 tepe yük"
-    kosul = f"{r['hiz']} olay/s × {r['sure_s']} s, 8 bölüm, tetik 5 s"
+    kosul = f"üretici hedefi {r['hiz']} olay/s, {r['sure_s']} tur, 8 bölüm, tetik 5 s"
     en_uzun_ms = int(r["en_uzun_yigin_ms"] or 0)
     geride = int(r["geride_kalan_yigin"] or 0)
     t.ekle("tepe_hiz", sayi(int(r["hiz"])))
@@ -288,13 +289,10 @@ def kapasite(t):
     t.ekle("tepe_gonderilen", sayi(int(r["uretici_gonderilen"])), int(r["uretici_gonderilen"]), deney, "olay", kaynak, kosul)
     t.ekle("tepe_geride", sayi(geride), geride, deney, "yığın", kaynak, kosul)
     t.ekle("tepe_en_uzun_s", ondalik(en_uzun_ms / 1000, 1), en_uzun_ms, deney, "ms", kaynak, kosul)
-    if geride == 0:
-        yorum = f"Saniyede {sayi(int(r['hiz']))} olayda hiçbir mikro-yığın 5 saniyelik tetiği aşmadı; akış yükü kaldırdı."
-    else:
-        yorum = (f"Saniyede {sayi(int(r['hiz']))} olayda {sayi(geride)} mikro-yığın 5 saniyelik tetiği aştı, "
-                 f"en uzunu {ondalik(en_uzun_ms / 1000, 1)} saniye sürdü; "
-                 + ("bu tek başına 30 saniyelik uyarı hedefini aşar." if en_uzun_ms > 30000
-                    else "30 saniyelik hedefin altında kaldı ama birikim sürerse uyarı gecikir."))
+    yorum = (f"Üretici hedefi {sayi(int(r['hiz']))} olay/s iken {sayi(geride)} mikro-yığın 5 saniyelik tetiği aştı. "
+             "Bu koşuda uçtan uca uyarı gecikmesi ölçülmedi.")
+    if geride:
+        yorum += f" Tetiği aşan en uzun yığın {ondalik(en_uzun_ms / 1000, 1)} saniye sürdü."
     yorum += f" Üretici bitince bekleyen veri işlendi ve temiz tabloya {sayi(int(r['temiz_tekil_akis']))} olay girdi."
     t.ekle("tepe_yorum", yorum)
 

@@ -510,9 +510,9 @@ Z8 bölüm kapasitesi 8 bölüm,bk8_hiz,3112.0,olay/s,1,,ölçüm (deneyler),Ali
 Z8 bölüm kapasitesi ölçeklenme,bk_olcek_kat,1.841,kat,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p8-12031717-hiz.json,"8 bölüm hızı ÷ 1 bölüm hızı, aynı bilgisayar"
 Z8 bölüm hesabı,bk_min_bolum,8,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈12000 ÷ 1690.2⌉
 Z8 bölüm hesabı,bk_onerilen_bolum,11,bölüm,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/bk-p1-12031717-hiz.json,⌈1.5 × 12000 ÷ 1690.2⌉
-Z11 tepe yük,tepe_gonderilen,240000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
-Z11 tepe yük,tepe_geride,32,yığın,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
-Z11 tepe yük,tepe_en_uzun_s,16059,ms,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"2000 olay/s × 120 s, 8 bölüm, tetik 5 s"
+Z11 tepe yük,tepe_gonderilen,240000,olay,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"üretici hedefi 2000 olay/s, 120 tur, 8 bölüm, tetik 5 s"
+Z11 tepe yük,tepe_geride,32,yığın,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"üretici hedefi 2000 olay/s, 120 tur, 8 bölüm, tetik 5 s"
+Z11 tepe yük,tepe_en_uzun_s,16059,ms,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/bolum-kapasitesi/tepe-12031717-ozet.csv,"üretici hedefi 2000 olay/s, 120 tur, 8 bölüm, tetik 5 s"
 Z10 toplu 3M kalite,t_ham,3000000,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
 Z10 toplu 3M kalite,t_tekrar,5769,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
 Z10 toplu 3M kalite,t_gecersiz,6011,satır,1,,ölçüm (deneyler),Ali / deneyler betikleri,kanit/explain-toplu-3m.txt,--toplu 3000000 --gun 14
@@ -569,7 +569,7 @@ Z2 biçim gzip (3M),sure_3,511.1,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontr
 Z2 biçim (3M),json_bolu_gzip_ortanca,11.75,kat,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,7148.0 ÷ 608.1
 Z2 biçim (3M),json_bolu_zstd_ortanca,6.69,kat,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,7148.0 ÷ 1067.8
 Z4 tarihe bölünmüş Parquet,toplam_bayt,51418677,bayt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,
-Z4 tarihe bölünmüş Parquet,ortalama_kb,418.4,KB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,toplam bayt ÷ 120 ÷ 1024
+Z4 tarihe bölünmüş Parquet,ortalama_kb,418.4,KiB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/bicim-olcumu.txt,toplam bayt ÷ 120 ÷ 1024
 Z4 dosya birleştirme önce (3M),sure_1,13607.6,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
 Z4 dosya birleştirme önce (3M),sure_2,4564.3,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
 Z4 dosya birleştirme önce (3M),sure_3,4886.5,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
@@ -581,7 +581,7 @@ Z4 dosya birleştirme sonra (3M),sure_3,2290.3,ms,1,2988220,ölçüm,Yüksel (Ad
 Z4 dosya birleştirme sonra (3M),sure_4,1588.4,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
 Z4 dosya birleştirme sonra (3M),sure_5,2294.9,ms,1,2988220,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,"her koşuda yeniden okuma, 5 dönüşümlü tur"
 Z4 dosya birleştirme sonra (3M),toplam_bayt,43630258,bayt,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,
-Z4 dosya birleştirme sonra (3M),ortalama_kb,2840.5,KB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,toplam bayt ÷ 15 ÷ 1024
+Z4 dosya birleştirme sonra (3M),ortalama_kb,2840.5,KiB,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/dosya-birlestirme.txt,toplam bayt ÷ 15 ÷ 1024
 Z10 rota 5xx (3M),/urun/{id}:istek,1149195,istek,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,"temiz veri, 14 gün"
 Z10 rota 5xx (3M),/urun/{id}:hata_5xx,73498,olay,1,,ölçüm,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,"temiz veri, 14 gün"
 Z10 rota 5xx (3M),/urun/{id}:trafik_payi,38.46,%,1,,hesap,Yüksel (Adım 16.5 kontrolü),kanit/toplu-3m/rota-5xx.csv,1149195 ÷ 2988220 temiz satır

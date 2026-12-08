@@ -167,14 +167,21 @@ Kalite ayrımı `$PILOT/veri-kalitesi.csv`, sonuçlar ve iki PNG `$PILOT/sonuc` 
 
 ## 6. Rapor, sunum ve kanıtlar
 
-- [Rapor PDF](belgeler/BSM461_Proje_1A_B201210555.pdf) · [Düzenlenebilir rapor](belgeler/rapor.md)
-- [Sunum PDF](belgeler/BSM461_Proje_1A_B201210555_sunum.pdf) · [Düzenlenebilir sunum](belgeler/sunum.md)
+- [Düzenlenebilir rapor](belgeler/rapor.md) · [Düzenlenebilir sunum](belgeler/sunum.md)
 - [Ölçümler](kanit/olcumler.csv) · [Deney özeti](kanit/deney-ozeti.md) · [Kapasite hesabı](kanit/kapasite.csv) · [Kırılma kanıtı](kanit/kirilma-deneyi.txt) · [Ortam](kanit/ortam.png)
 - [Watermark deneyi](kanit/watermark-deneyi.csv) · [Yeniden başlatma](kanit/yeniden-baslatma.csv) · [Bölüm kapasitesi](kanit/bolum-kapasitesi/)
 - [Toplu planlar](kanit/explain-toplu-3m.txt) · [Performans kararı](kanit/explain-karar-deneyi.txt) · [Spark UI](kanit/spark-ui-gorev-dagilimi.png)
 - [Veri kalitesi](kanit/toplu-3m/veri-kalitesi.csv) · [Saatlik trafik](kanit/toplu-3m/saatlik-trafik.png) · [Rota başına 5xx](kanit/toplu-3m/rota-5xx.png)
 - 10.000 satırlık ilk pilot: [plan](kanit/explain-toplu.txt) · [kalite](kanit/veri-kalitesi.csv) · [grafikler](kanit/saatlik-trafik.png) · [akış pilotu](kanit/akis-pilot.csv)
 
-PDF’leri güncellemek için `python -m pip install Markdown weasyprint` ve `python belgeler/pdf_uret.py` çalıştırın. Betik, raporda doldurulmamış ⟪…⟫ alanı ya da eksik görsel varsa PDF üretmez. Kapaktaki teslim commit’i `git rev-parse teslim` çıktısıdır.
+Depoda kayıtlı PDF’ler Kasım inceleme kopyalarıdır. SABIS’e yüklenecek PDF’ler güncel Markdown kaynaklarından üretilir. Önce [teslim adımlarını](deneyler/OKU.md#teslim-günü-11-aralık-2359dan-önce) izleyip `git rev-parse teslim` çıktısını rapor kapağına yazın. Sonra Linux Mint’te bir Python sanal ortamıyla PDF’leri üretin.
+
+```bash
+python3 -m venv /tmp/bsm461-pdf-venv
+/tmp/bsm461-pdf-venv/bin/python -m pip install Markdown weasyprint
+/tmp/bsm461-pdf-venv/bin/python belgeler/pdf_uret.py
+```
+
+Betik, raporda doldurulmamış ⟪…⟫ alanı ya da eksik görsel varsa durur. Çıktılar `belgeler/` altında, yönergenin istediği dosya adlarıyla oluşur.
 
 Yerel geliştirmeyi durdurmak için `sudo docker compose stop` kullanın. Kit tek Kafka brokerı, tek SeaweedFS düğümü, yerel Spark ve güvenliği kapalı tek Elasticsearch düğümü çalıştırır. Gerçek istemci kayıtlarını bu kurulumda kullanmayın.
