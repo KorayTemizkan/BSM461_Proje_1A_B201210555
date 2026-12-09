@@ -17,7 +17,7 @@ Bir e-ticaret sitesi saniyede ortalama 1.500, tepe saatte 12.000 istek alır. Ak
 [BSM461_Proje_1A_B201210555](https://github.com/KorayTemizkan/BSM461_Proje_1A_B201210555)
 
 **Teslim commit’i**  
-`⟪teslim commit kimliği⟫` (`git rev-parse teslim`)
+`82fa1fe5c2d3c67ab3754eae8d9bd1c9ca3b12d6` (`git rev-parse teslim`)
 
 <!-- sayfa -->
 
