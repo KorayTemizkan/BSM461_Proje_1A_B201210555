@@ -1,0 +1,14 @@
+→ Kafka 'web-loglari-tepe-12031717' · acks=all · idempotent=açık
+→ Kafka 'web-loglari-tepe-12031717' konusuna saniyede ~2000 olay · geç oranı 0.01 (en fazla 10 dk) · Ctrl+C ile dur
+  20.000 olay gönderildi
+  40.000 olay gönderildi
+  60.000 olay gönderildi
+  80.000 olay gönderildi
+  100.000 olay gönderildi
+  120.000 olay gönderildi
+  140.000 olay gönderildi
+  160.000 olay gönderildi
+  180.000 olay gönderildi
+  200.000 olay gönderildi
+  220.000 olay gönderildi
+✓ toplam 240.000 olay

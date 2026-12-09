@@ -1,0 +1,5 @@
+→ Kafka 'web-loglari-bk-p1-12031717' · acks=all · idempotent=açık
+→ Kafka 'web-loglari-bk-p1-12031717' konusuna saniyede ~5000 olay · geç oranı 0.01 (en fazla 10 dk) · Ctrl+C ile dur
+  50.000 olay gönderildi
+  100.000 olay gönderildi
+✓ toplam 150.000 olay

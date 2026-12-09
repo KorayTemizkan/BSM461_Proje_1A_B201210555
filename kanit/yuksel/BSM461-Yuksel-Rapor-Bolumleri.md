@@ -17,6 +17,8 @@ Sorgu tüm biçimlerde HTTP 500–599 kayıtlarını filtreleyip rota başına h
 | Parquet, Zstandard | 1 | 150.036 | 44,6 / 51,7 / 49,7 | 48,67 | 49,7 |
 | Parquet, Gzip | 1 | 158.596 | 42,8 / 59,2 / 64,9 | 55,63 | 59,2 |
 
+> **Not (4 Aralık 2026):** Bu tablodaki sorgu süreleri geçersizdir. Betik aynı DataFrame nesnesini tekrar çalıştırdığı için Spark ilk koşunun shuffle çıktısını yeniden kullandı ve dosya okuma aşamasını atladı; süreler biçimlerin okuma maliyetini içermez. Dosya boyutları geçerlidir. Düzeltilmiş ölçüm 3 milyon satırla `kanit/toplu-3m/bicim-olcumu.txt` dosyasındadır (raporda Tablo 4). Aynısı `spark-performans.txt` dosyasındaki birleştirme süreleri için de geçerlidir.
+
 Bu veri ve sorgu için Zstandard, sıkıştırılmamış JSON’a göre yaklaşık %91,9 daha az alan kullandı. Üç Parquet seçeneği içinde en küçük dosyayı ve en düşük ortalama sorgu süresini verdi. Bu ölçüme dayanarak Zstandard arşiv çıktısı için tercih edilebilir. Ölçülen ana toplu hat Spark’ın mevcut Parquet ayarlarıyla yazılmıştır. Zstandard seçimi ana koda uygulanırsa dosya düzeni ve zaman ölçümleri yeniden alınmalıdır.
 
 ### Nesne deposu ve dosya düzeni (Z4)

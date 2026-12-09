@@ -1,0 +1,58 @@
+14:36:15 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Kafka'da bekleyen kayıtlar işleniyor.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:18 WARN HDFSBackedStateStoreProvider: The state for version 24 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:23 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+Temiz tablodaki bekleyen kayıtlar pencerelere işleniyor.
+14:36:27 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:27 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:28 WARN HDFSBackedStateStoreProvider: The state for version 22 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+14:36:38 WARN MemoryManager: Total allocation exceeds 95.00% (1,020,054,720 bytes) of heap memory
+Scaling row group sizes to 95.00% for 8 writers
+5xx eşiği · UTC 2026-12-03 14:30:00 · 177/807 · 21.9%
+5xx eşiği · UTC 2026-12-03 14:30:40 · 181/779 · 23.2%
+5xx eşiği · UTC 2026-12-03 14:30:20 · 170/748 · 22.7%
+Temiz tekil olay: 14988 | pencere sayımı: 14988
++-------------------+-----+--------+--------------------+-----+
+|pencere_baslangic  |istek|hata_5xx|hata_orani          |uyari|
++-------------------+-----+--------+--------------------+-----+
+|2026-12-03 14:34:20|439  |17      |0.0387243735763098  |false|
+|2026-12-03 14:34:00|628  |28      |0.044585987261146494|false|
+|2026-12-03 14:33:40|686  |26      |0.037900874635568516|false|
+|2026-12-03 14:33:20|630  |17      |0.026984126984126985|false|
+|2026-12-03 14:33:00|729  |33      |0.04526748971193416 |false|
+|2026-12-03 14:32:40|751  |27      |0.03595206391478029 |false|
+|2026-12-03 14:32:20|699  |23      |0.032904148783977114|false|
+|2026-12-03 14:32:00|660  |26      |0.03939393939393939 |false|
+|2026-12-03 14:31:40|765  |34      |0.044444444444444446|false|
+|2026-12-03 14:31:20|716  |34      |0.04748603351955307 |false|
++-------------------+-----+--------+--------------------+-----+
+only showing top 10 rows
+
++----------------+-----+------------------+
+|rota            |istek|ortalama_ms       |
++----------------+-----+------------------+
+|/giris          |23   |243.77391304347827|
+|/odeme          |17   |90.49999999999999 |
+|/yardim         |21   |73.06666666666668 |
+|/urun/{id}      |181  |62.74198895027625 |
+|/hesabim        |24   |55.87083333333334 |
+|/api/arama      |15   |53.88             |
+|/static/app.js  |20   |53.65500000000001 |
+|/urunler        |24   |53.36666666666667 |
+|/sepet          |27   |44.86296296296296 |
+|/static/logo.png|25   |44.0              |
++----------------+-----+------------------+
+only showing top 10 rows
+
