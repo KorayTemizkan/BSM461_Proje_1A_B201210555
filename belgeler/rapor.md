@@ -394,6 +394,6 @@ Verideki dört kusurun her biri verimizde görüldü. **Çarpık anahtar:** en s
 
 Koray Temizkan — Onaylıyorum, 8 Aralık 2026.
 
-Yüksel Çoban  ____________________________________
+Yüksel Çoban — Onaylıyorum, 9 Aralık 2026.
 
 Ali Elhüseyin  Onaylıyorum, 08.12.2026
